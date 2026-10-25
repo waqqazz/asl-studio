@@ -979,35 +979,33 @@ Learn the alphabet, explore each handshape, and practise at your own pace.
        ====================================== */
 
     function showReferenceImage(letter) {
-        const imagePath =
-            `/static/images/asl/letters/${letter}.jpg`;
+    const imageFile = letter === "A" ? "A.jpg" : `${letter.toLowerCase()}.jpg`;
+    const imagePath = `/static/images/asl/letters/${imageFile}`;
 
+    imageFallback.style.display = "none";
+    referenceImage.style.display = "block";
+
+    referenceImage.onerror = function () {
+        this.onerror = null;
+        this.removeAttribute("src");
+        this.style.display = "none";
+
+        fallbackLetter.textContent = letter;
+        fallbackMessage.textContent =
+            `The ${letter} reference image has not been added yet.`;
+
+        imageFallback.style.display = "flex";
+    };
+
+    referenceImage.onload = function () {
         imageFallback.style.display = "none";
         referenceImage.style.display = "block";
+    };
 
-        referenceImage.onerror = function () {
-            this.onerror = null;
-            this.removeAttribute("src");
-            this.style.display = "none";
-
-            fallbackLetter.textContent = letter;
-
-            fallbackMessage.textContent =
-                `The ${letter} reference image has not been added yet.`;
-
-            imageFallback.style.display = "flex";
-        };
-
-        referenceImage.onload = function () {
-            imageFallback.style.display = "none";
-            referenceImage.style.display = "block";
-        };
-
-        referenceImage.src = imagePath;
-
-        referenceImage.alt =
-            `American Sign Language letter ${letter} handshape`;
-    }
+    referenceImage.src = imagePath;
+    referenceImage.alt =
+        `American Sign Language letter ${letter} handshape`;
+}
 
     /* ======================================
        OPEN A LETTER
