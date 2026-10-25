@@ -1,0 +1,1188 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | ASL Studio{% endblock %}
+
+{% block heading %}Welcome to ASL Studio{% endblock %}
+
+{% block lede %}
+Real-time American Sign Language recognition powered by your trained AI model.
+{% endblock %}
+
+{% block actions %}
+<a href="{{ url_for('live') }}" class="btn btn-primary">
+    Start Recognition →
+</a>
+{% endblock %}
+
+{% block content %}
+
+<style>
+/* ==========================================
+   ASL STUDIO DASHBOARD
+   Designed for dark and light themes
+   ========================================== */
+
+.dashboard-page {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+}
+
+/* ------------------------------------------
+   Welcome banner
+   ------------------------------------------ */
+
+.db-hero {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 30px;
+    padding: 30px;
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 22px;
+    background: linear-gradient(120deg, #192943, #354f80);
+    color: #ffffff;
+}
+
+.db-hero-content {
+    position: relative;
+    z-index: 1;
+    max-width: 700px;
+}
+
+.db-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+    margin-bottom: 15px;
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 8px;
+    background: rgba(255,255,255,0.09);
+    color: #e4ebff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.db-status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #69e3ac;
+}
+
+.db-hero h2 {
+    margin: 0 0 12px;
+    color: #ffffff;
+    font-size: clamp(24px, 3vw, 32px);
+    line-height: 1.25;
+    letter-spacing: -0.6px;
+}
+
+.db-hero p {
+    max-width: 620px;
+    margin: 0;
+    color: #e1e8f6;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.db-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 11px;
+    margin-top: 23px;
+}
+
+.db-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 17px;
+    border: 1px solid transparent;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 650;
+    text-decoration: none;
+    transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.db-btn:hover {
+    transform: translateY(-2px);
+}
+
+.db-btn-primary {
+    background: #ffffff;
+    color: #263b70;
+    border-color: #ffffff;
+}
+
+.db-btn-secondary {
+    color: #ffffff;
+    background: rgba(255,255,255,0.10);
+    border-color: rgba(255,255,255,0.22);
+}
+
+.db-btn-secondary:hover {
+    background: rgba(255,255,255,0.17);
+}
+
+.db-hero-art {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 155px;
+    height: 155px;
+    border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 28px;
+    background: rgba(255,255,255,0.08);
+    color: #ffffff;
+    font-size: 70px;
+    font-weight: 750;
+    letter-spacing: -4px;
+}
+
+.db-hero-art span {
+    padding-right: 4px;
+    color: #cbd7ff;
+}
+
+/* ------------------------------------------
+   Statistics
+   ------------------------------------------ */
+
+.db-stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 19px;
+}
+
+.db-stat {
+    position: relative;
+    overflow: hidden;
+    padding: 23px;
+    border: 1px solid var(--theme-border, #e0e5ef);
+    border-radius: 18px;
+    background: var(--theme-surface, #ffffff);
+    color: var(--theme-text, #202536);
+    box-shadow: var(--theme-shadow, 0 8px 24px rgba(20,30,50,0.04));
+    transition: transform 0.2s ease;
+}
+
+.db-stat:hover {
+    transform: translateY(-3px);
+}
+
+.db-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 17px;
+}
+
+.db-stat-label {
+    color: var(--theme-text-soft, #596478);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.db-stat-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 41px;
+    height: 41px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: #e9eeff;
+    color: #405bd0;
+    font-size: 18px;
+    font-weight: 750;
+}
+
+.db-stat-number {
+    margin-bottom: 8px;
+    color: var(--theme-text, #202536);
+    font-size: clamp(28px, 3vw, 36px);
+    font-weight: 750;
+    line-height: 1.1;
+    letter-spacing: -1px;
+}
+
+.db-stat-caption {
+    color: var(--theme-text-soft, #596478);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+/* ------------------------------------------
+   General section headings
+   ------------------------------------------ */
+
+.db-section {
+    display: flex;
+    flex-direction: column;
+    gap: 17px;
+}
+
+.db-section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.db-section-title {
+    margin: 0 0 6px;
+    color: var(--theme-text, #202536);
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+.db-section-subtitle {
+    margin: 0;
+    color: var(--theme-text-soft, #596478);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.db-section-link {
+    color: #647ee8;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.db-section-link:hover {
+    text-decoration: underline;
+}
+
+/* ------------------------------------------
+   Main action cards
+   ------------------------------------------ */
+
+.db-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 19px;
+}
+
+.db-feature {
+    position: relative;
+    overflow: hidden;
+    min-width: 0;
+    padding: 26px;
+    border: 1px solid var(--theme-border, #e0e5ef);
+    border-radius: 19px;
+    background: var(--theme-surface, #ffffff);
+    color: var(--theme-text, #202536);
+    box-shadow: var(--theme-shadow, 0 8px 24px rgba(20,30,50,0.04));
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.db-feature:hover {
+    transform: translateY(-3px);
+    border-color: #8299f9;
+}
+
+.db-feature-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 18px;
+}
+
+.db-feature-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 49px;
+    height: 49px;
+    flex-shrink: 0;
+    border-radius: 14px;
+    background: #e9eeff;
+    color: #405bd0;
+    font-size: 21px;
+    font-weight: 750;
+}
+
+.db-feature-tag {
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: var(--theme-surface-alt, #f5f7fb);
+    color: var(--theme-text-soft, #596478);
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.db-feature h3 {
+    margin: 0 0 10px;
+    color: var(--theme-text, #202536);
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.db-feature p {
+    max-width: 570px;
+    margin: 0 0 21px;
+    color: var(--theme-text-soft, #596478);
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.db-feature-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #526fe5;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.db-feature-link:hover {
+    text-decoration: underline;
+}
+
+/* ------------------------------------------
+   Recognition workflow
+   ------------------------------------------ */
+
+.db-workflow {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.db-workflow-step {
+    padding: 20px;
+    border: 1px solid var(--theme-border, #e0e5ef);
+    border-radius: 16px;
+    background: var(--theme-surface, #ffffff);
+    color: var(--theme-text, #202536);
+}
+
+.db-workflow-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin-bottom: 15px;
+    border-radius: 11px;
+    background: #e9eeff;
+    color: #405bd0;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.db-workflow-step h3 {
+    margin: 0 0 8px;
+    color: var(--theme-text, #202536);
+    font-size: 14px;
+}
+
+.db-workflow-step p {
+    margin: 0;
+    color: var(--theme-text-soft, #596478);
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+/* ------------------------------------------
+   Quick access
+   ------------------------------------------ */
+
+.db-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.db-quick-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--theme-border, #e0e5ef);
+    border-radius: 16px;
+    background: var(--theme-surface, #ffffff);
+    color: var(--theme-text, #202536);
+    text-decoration: none;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.db-quick-card:hover {
+    transform: translateY(-3px);
+    border-color: #8299f9;
+}
+
+.db-quick-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: var(--theme-surface-alt, #f5f7fb);
+    color: #647ee8;
+    font-size: 18px;
+    font-weight: 750;
+}
+
+.db-quick-content {
+    min-width: 0;
+}
+
+.db-quick-card h3 {
+    margin: 1px 0 7px;
+    color: var(--theme-text, #202536);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.db-quick-card p {
+    margin: 0;
+    color: var(--theme-text-soft, #596478);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* ------------------------------------------
+   Practice tips
+   ------------------------------------------ */
+
+.db-tips-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.db-tip {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 22px;
+    border: 1px solid var(--theme-border, #e0e5ef);
+    border-radius: 16px;
+    background: var(--theme-surface, #ffffff);
+    color: var(--theme-text, #202536);
+}
+
+.db-tip-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 39px;
+    height: 39px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: #e9eeff;
+    color: #405bd0;
+    font-weight: 750;
+}
+
+.db-tip h3 {
+    margin: 1px 0 7px;
+    color: var(--theme-text, #202536);
+    font-size: 14px;
+}
+
+.db-tip p {
+    margin: 0;
+    color: var(--theme-text-soft, #596478);
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+/* ------------------------------------------
+   Tech summary
+   ------------------------------------------ */
+
+.db-tech-panel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 23px;
+    padding: 24px;
+    border: 1px solid var(--theme-border, #e0e5ef);
+    border-radius: 17px;
+    background: var(--theme-surface, #ffffff);
+    color: var(--theme-text, #202536);
+}
+
+.db-tech-copy {
+    flex: 1;
+    min-width: 220px;
+}
+
+.db-tech-copy h3 {
+    margin: 0 0 8px;
+    color: var(--theme-text, #202536);
+    font-size: 16px;
+}
+
+.db-tech-copy p {
+    max-width: 540px;
+    margin: 0;
+    color: var(--theme-text-soft, #596478);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+.db-tech-tags {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.db-tech-tag {
+    padding: 9px 12px;
+    border: 1px solid var(--theme-border, #e0e5ef);
+    border-radius: 9px;
+    background: var(--theme-surface-alt, #f5f7fb);
+    color: var(--theme-text, #202536);
+    font-size: 11px;
+    font-weight: 650;
+}
+
+/* ------------------------------------------
+   Final CTA
+   ------------------------------------------ */
+
+.db-bottom-cta {
+    padding: 30px;
+    border-radius: 19px;
+    background: linear-gradient(120deg, #192943, #354f80);
+    color: #ffffff;
+    text-align: center;
+}
+
+.db-bottom-cta h2 {
+    margin: 0 0 10px;
+    color: #ffffff;
+    font-size: 23px;
+}
+
+.db-bottom-cta p {
+    max-width: 600px;
+    margin: 0 auto 19px;
+    color: #e1e8f6;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+/* ------------------------------------------
+   Responsive layout
+   ------------------------------------------ */
+
+@media (max-width: 1100px) {
+    .db-workflow {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .db-quick-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 800px) {
+    .db-hero {
+        padding: 24px;
+    }
+
+    .db-hero-art {
+        width: 110px;
+        height: 110px;
+        border-radius: 22px;
+        font-size: 52px;
+    }
+
+    .db-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .db-feature-grid,
+    .db-tips-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 550px) {
+    .dashboard-page {
+        gap: 22px;
+    }
+
+    .db-hero {
+        padding: 22px;
+    }
+
+    .db-hero-art {
+        display: none;
+    }
+
+    .db-hero h2 {
+        font-size: 24px;
+    }
+
+    .db-stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .db-stat {
+        padding: 19px;
+    }
+
+    .db-feature {
+        padding: 21px;
+    }
+
+    .db-workflow,
+    .db-quick-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .db-tech-panel {
+        padding: 20px;
+    }
+
+    .db-tech-tags {
+        justify-content: flex-start;
+    }
+
+    .db-bottom-cta {
+        padding: 24px 18px;
+    }
+}
+</style>
+
+<div class="dashboard-page">
+
+    <!-- ======================================
+         WELCOME BANNER
+         ====================================== -->
+
+    <section class="db-hero">
+
+        <div class="db-hero-content">
+
+            <div class="db-eyebrow">
+                <span class="db-status-dot"></span>
+                AI-POWERED ASL LEARNING
+            </div>
+
+            <h2>Turn handshapes into communication.</h2>
+
+            <p>
+                Recognise American Sign Language alphabet signs through
+                your webcam, build messages with recognised letters, and
+                explore interactive learning resources—all in one place.
+            </p>
+
+            <div class="db-hero-actions">
+
+                <a
+                    href="{{ url_for('live') }}"
+                    class="db-btn db-btn-primary">
+                    Start Recognition →
+                </a>
+
+                <a
+                    href="{{ url_for('learn') }}"
+                    class="db-btn db-btn-secondary">
+                    Explore Alphabet
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="db-hero-art" aria-hidden="true">
+            A<span>a</span>
+        </div>
+
+    </section>
+
+
+    <!-- ======================================
+         PROJECT STATISTICS
+         ====================================== -->
+
+    <section class="db-stats">
+
+        <article class="db-stat">
+
+            <div class="db-stat-top">
+                <span class="db-stat-label">
+                    Supported Signs
+                </span>
+
+                <span class="db-stat-icon" aria-hidden="true">
+                    Aa
+                </span>
+            </div>
+
+            <div class="db-stat-number">26</div>
+
+            <div class="db-stat-caption">
+                A–Z American Sign Language alphabet classes
+            </div>
+
+        </article>
+
+
+        <article class="db-stat">
+
+            <div class="db-stat-top">
+                <span class="db-stat-label">
+                    Training Images
+                </span>
+
+                <span class="db-stat-icon" aria-hidden="true">
+                    ▧
+                </span>
+            </div>
+
+            <div class="db-stat-number">5,200+</div>
+
+            <div class="db-stat-caption">
+                Images collected for the project's training dataset
+            </div>
+
+        </article>
+
+
+        <article class="db-stat">
+
+            <div class="db-stat-top">
+                <span class="db-stat-label">
+                    Validation Accuracy
+                </span>
+
+                <span class="db-stat-icon" aria-hidden="true">
+                    %
+                </span>
+            </div>
+
+            <div class="db-stat-number">99.6%</div>
+
+            <div class="db-stat-caption">
+                Reported validation performance of the trained model
+            </div>
+
+        </article>
+
+    </section>
+
+
+    <!-- ======================================
+         MAIN FEATURES
+         ====================================== -->
+
+    <section class="db-section">
+
+        <div class="db-section-header">
+
+            <div>
+                <h2 class="db-section-title">
+                    Your workspace
+                </h2>
+
+                <p class="db-section-subtitle">
+                    Choose where you'd like to continue.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="db-feature-grid">
+
+            <article class="db-feature">
+
+                <div class="db-feature-top">
+
+                    <div class="db-feature-icon" aria-hidden="true">
+                        ◎
+                    </div>
+
+                    <span class="db-feature-tag">
+                        Real-time
+                    </span>
+
+                </div>
+
+                <h3>Live Recognition</h3>
+
+                <p>
+                    Use your webcam to detect hand landmarks and recognise
+                    ASL alphabet handshapes. Build editable text, explore
+                    suggestions, and use speech output.
+                </p>
+
+                <a
+                    href="{{ url_for('live') }}"
+                    class="db-feature-link">
+                    Open Live Recognition →
+                </a>
+
+            </article>
+
+
+            <article class="db-feature">
+
+                <div class="db-feature-top">
+
+                    <div class="db-feature-icon" aria-hidden="true">
+                        Aa
+                    </div>
+
+                    <span class="db-feature-tag">
+                        Learning
+                    </span>
+
+                </div>
+
+                <h3>Learn ASL</h3>
+
+                <p>
+                    Explore the alphabet from A to Z, study individual
+                    handshape references, watch the video lesson, and
+                    practise selected letters.
+                </p>
+
+                <a
+                    href="{{ url_for('learn') }}"
+                    class="db-feature-link">
+                    Explore the Alphabet →
+                </a>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================
+         HOW IT WORKS
+         ====================================== -->
+
+    <section class="db-section">
+
+        <div class="db-section-header">
+
+            <div>
+                <h2 class="db-section-title">
+                    How the recognition works
+                </h2>
+
+                <p class="db-section-subtitle">
+                    Four stages take a camera frame to a recognised letter.
+                </p>
+            </div>
+
+            <a
+                href="{{ url_for('about') }}"
+                class="db-section-link">
+                About the technology →
+            </a>
+
+        </div>
+
+
+        <div class="db-workflow">
+
+            <article class="db-workflow-step">
+
+                <div class="db-workflow-number">01</div>
+
+                <h3>Capture</h3>
+
+                <p>
+                    OpenCV captures the webcam image and prepares
+                    the frame for processing.
+                </p>
+
+            </article>
+
+
+            <article class="db-workflow-step">
+
+                <div class="db-workflow-number">02</div>
+
+                <h3>Track the hand</h3>
+
+                <p>
+                    MediaPipe detects 21 landmarks and extracts
+                    their x and y coordinates.
+                </p>
+
+            </article>
+
+
+            <article class="db-workflow-step">
+
+                <div class="db-workflow-number">03</div>
+
+                <h3>Classify the sign</h3>
+
+                <p>
+                    The trained MLP uses 42 extracted features
+                    to predict an alphabet class.
+                </p>
+
+            </article>
+
+
+            <article class="db-workflow-step">
+
+                <div class="db-workflow-number">04</div>
+
+                <h3>Build the text</h3>
+
+                <p>
+                    Stable letter predictions are added to the
+                    editable text area.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================
+         QUICK ACCESS
+         ====================================== -->
+
+    <section class="db-section">
+
+        <div class="db-section-header">
+
+            <div>
+                <h2 class="db-section-title">
+                    Quick access
+                </h2>
+
+                <p class="db-section-subtitle">
+                    Helpful tools and resources, one click away.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="db-quick-grid">
+
+            <a
+                href="{{ url_for('history') }}"
+                class="db-quick-card">
+
+                <div class="db-quick-icon" aria-hidden="true">
+                    ◷
+                </div>
+
+                <div class="db-quick-content">
+                    <h3>Recognition History</h3>
+
+                    <p>
+                        Review saved messages, search records,
+                        and manage previous sessions.
+                    </p>
+                </div>
+
+            </a>
+
+
+            <a
+                href="{{ url_for('how_to_use') }}"
+                class="db-quick-card">
+
+                <div class="db-quick-icon" aria-hidden="true">
+                    ?
+                </div>
+
+                <div class="db-quick-content">
+                    <h3>How to Use</h3>
+
+                    <p>
+                        Read the setup instructions, learn the controls,
+                        and find help for common issues.
+                    </p>
+                </div>
+
+            </a>
+
+
+            <a
+                href="{{ url_for('settings') }}"
+                class="db-quick-card">
+
+                <div class="db-quick-icon" aria-hidden="true">
+                    ⚙
+                </div>
+
+                <div class="db-quick-content">
+                    <h3>Settings</h3>
+
+                    <p>
+                        Configure your camera, confidence threshold,
+                        and recognition stability.
+                    </p>
+                </div>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================
+         PRACTICE TIPS
+         ====================================== -->
+
+    <section class="db-section">
+
+        <div class="db-section-header">
+
+            <div>
+                <h2 class="db-section-title">
+                    Tips for better recognition
+                </h2>
+
+                <p class="db-section-subtitle">
+                    Small adjustments can make practice easier.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div class="db-tips-grid">
+
+            <article class="db-tip">
+
+                <div class="db-tip-icon" aria-hidden="true">
+                    ✓
+                </div>
+
+                <div>
+                    <h3>Keep your hand visible</h3>
+
+                    <p>
+                        Use good lighting, keep your fingers inside the
+                        camera frame, and avoid covering your hand.
+                        Hold each handshape steadily while it is recognised.
+                    </p>
+                </div>
+
+            </article>
+
+
+            <article class="db-tip">
+
+                <div class="db-tip-icon" aria-hidden="true">
+                    ↗
+                </div>
+
+                <div>
+                    <h3>Remember J and Z</h3>
+
+                    <p>
+                        These alphabet signs involve movement. Use the
+                        reference illustrations in Learn ASL to follow
+                        the movement, as a static-pose classifier may
+                        not capture the complete sign.
+                    </p>
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================
+         TECHNOLOGY OVERVIEW
+         ====================================== -->
+
+    <section class="db-tech-panel">
+
+        <div class="db-tech-copy">
+
+            <h3>Built with computer vision and deep learning</h3>
+
+            <p>
+                ASL Studio combines webcam processing, hand-landmark
+                extraction, neural-network classification, and a
+                responsive web interface to support alphabet recognition.
+            </p>
+
+        </div>
+
+
+        <div class="db-tech-tags">
+
+            <span class="db-tech-tag">Python</span>
+            <span class="db-tech-tag">OpenCV</span>
+            <span class="db-tech-tag">MediaPipe</span>
+            <span class="db-tech-tag">TensorFlow</span>
+            <span class="db-tech-tag">Flask</span>
+
+        </div>
+
+    </section>
+
+
+    <!-- ======================================
+         FINAL CALL TO ACTION
+         ====================================== -->
+
+    <section class="db-bottom-cta">
+
+        <h2>Ready to practise?</h2>
+
+        <p>
+            Start with a simple alphabet handshape, check the prediction,
+            and gradually build your text using the recognition controls.
+        </p>
+
+        <a
+            href="{{ url_for('live') }}"
+            class="db-btn db-btn-primary">
+            Start Live Recognition →
+        </a>
+
+    </section>
+
+</div>
+
+{% endblock %}

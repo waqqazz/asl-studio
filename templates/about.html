@@ -1,0 +1,762 @@
+{% extends "base.html" %}
+
+{% block title %}About | ASL Studio{% endblock %}
+
+{% block heading %}About ASL Studio{% endblock %}
+
+{% block lede %}
+The technology and ideas behind our AI-based sign language recognition system.
+{% endblock %}
+
+{% block actions %}
+<a href="{{ url_for('live') }}" class="btn btn-primary">
+    Try Recognition →
+</a>
+{% endblock %}
+
+{% block content %}
+
+<style>
+/* ========================================
+   ABOUT PAGE
+   Explicit colors to ensure readability
+   ======================================== */
+
+.about-page {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Hero section */
+
+.about-hero {
+    padding: 36px;
+    margin-bottom: 28px;
+    border-radius: 22px;
+    background: linear-gradient(125deg, #192943, #354f80);
+    color: #ffffff;
+}
+
+.about-eyebrow {
+    display: inline-block;
+    padding: 7px 11px;
+    margin-bottom: 15px;
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 8px;
+    background: rgba(255,255,255,0.10);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.about-hero h2 {
+    margin: 0 0 15px;
+    color: #ffffff !important;
+    font-size: clamp(27px, 4vw, 38px);
+    line-height: 1.25;
+}
+
+.about-hero p {
+    max-width: 760px;
+    margin: 0;
+    color: #e2e9f7 !important;
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.about-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+.about-tag {
+    padding: 9px 13px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.12);
+    color: #ffffff !important;
+    font-size: 12px;
+}
+
+/* Section headings on the dark page */
+
+.about-section {
+    margin-bottom: 32px;
+}
+
+.about-section-heading {
+    margin-bottom: 19px;
+}
+
+.about-section-heading h2 {
+    margin: 0 0 8px;
+    color: #ffffff !important;
+    font-size: 24px;
+}
+
+.about-section-heading p {
+    margin: 0;
+    color: #cbd5e1 !important;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* Overview card */
+
+.about-overview {
+    padding: 27px;
+    border: 1px solid #e1e6ef;
+    border-radius: 18px;
+    background: #ffffff;
+    color: #202536;
+}
+
+.about-overview h3 {
+    margin: 0 0 12px;
+    color: #202536 !important;
+    font-size: 19px;
+}
+
+.about-overview p {
+    margin: 0 0 13px;
+    color: #465166 !important;
+    font-size: 14px;
+    line-height: 1.95;
+}
+
+.about-overview p:last-child {
+    margin-bottom: 0;
+}
+
+/* Technology cards */
+
+.technology-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.technology-card {
+    padding: 22px;
+    border: 1px solid #e1e6ef;
+    border-radius: 17px;
+    background: #ffffff;
+    color: #202536;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.technology-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 24px rgba(20,35,65,0.12);
+}
+
+.technology-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 45px;
+    height: 45px;
+    margin-bottom: 16px;
+    border-radius: 13px;
+    background: #edf1ff;
+    color: #405bd0;
+    font-size: 19px;
+    font-weight: 750;
+}
+
+.technology-card h3 {
+    margin: 0 0 9px;
+    color: #202536 !important;
+    font-size: 16px;
+}
+
+.technology-card p {
+    margin: 0;
+    color: #596478 !important;
+    font-size: 13px;
+    line-height: 1.85;
+}
+
+/* Pipeline */
+
+.pipeline {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+}
+
+.pipeline-step {
+    position: relative;
+    padding: 20px 16px;
+    border: 1px solid #e1e6ef;
+    border-radius: 15px;
+    background: #ffffff;
+    color: #202536;
+}
+
+.pipeline-number {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    background: #edf1ff;
+    color: #405bd0;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.pipeline-step h3 {
+    margin: 0 0 9px;
+    color: #202536 !important;
+    font-size: 15px;
+}
+
+.pipeline-step p {
+    margin: 0;
+    color: #596478 !important;
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+/* Model information */
+
+.model-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.model-card {
+    padding: 25px;
+    border: 1px solid #e1e6ef;
+    border-radius: 17px;
+    background: #ffffff;
+    color: #202536;
+}
+
+.model-card h3 {
+    margin: 0 0 14px;
+    color: #202536 !important;
+    font-size: 18px;
+}
+
+.model-card p {
+    margin: 0 0 13px;
+    color: #596478 !important;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.model-card p:last-child {
+    margin-bottom: 0;
+}
+
+.model-code {
+    padding: 16px;
+    border-radius: 11px;
+    background: #202536;
+    color: #e6edff;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    line-height: 2;
+    overflow-wrap: anywhere;
+}
+
+/* Feature cards */
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.feature-card {
+    padding: 21px;
+    border: 1px solid #e1e6ef;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #202536;
+}
+
+.feature-card h3 {
+    margin: 0 0 9px;
+    color: #202536 !important;
+    font-size: 15px;
+}
+
+.feature-card p {
+    margin: 0;
+    color: #596478 !important;
+    font-size: 13px;
+    line-height: 1.85;
+}
+
+/* Scope and limitations */
+
+.scope-card {
+    padding: 25px;
+    border: 1px solid #dce5ff;
+    border-radius: 17px;
+    background: #edf2ff;
+    color: #263c78;
+}
+
+.scope-card h3 {
+    margin: 0 0 12px;
+    color: #263c78 !important;
+    font-size: 17px;
+}
+
+.scope-card p {
+    margin: 0;
+    color: #3c4b71 !important;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+/* Footer */
+
+.about-footer {
+    padding: 30px;
+    border: 1px solid #e1e6ef;
+    border-radius: 18px;
+    background: #ffffff;
+    color: #202536;
+    text-align: center;
+}
+
+.about-footer h2 {
+    margin: 0 0 10px;
+    color: #202536 !important;
+    font-size: 23px;
+}
+
+.about-footer p {
+    max-width: 650px;
+    margin: 0 auto 20px;
+    color: #596478 !important;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.about-footer-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 20px;
+    border-radius: 11px;
+    background: #526fe5;
+    color: #ffffff !important;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.about-footer-link:hover {
+    background: #405bd0;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1000px) {
+    .technology-grid,
+    .feature-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .pipeline {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .about-hero {
+        padding: 24px;
+    }
+
+    .about-overview {
+        padding: 21px;
+    }
+
+    .technology-grid,
+    .feature-grid,
+    .model-grid,
+    .pipeline {
+        grid-template-columns: 1fr;
+    }
+
+    .about-footer {
+        padding: 23px 18px;
+    }
+}
+</style>
+
+<div class="about-page">
+
+    <!-- Hero -->
+
+    <section class="about-hero">
+
+        <span class="about-eyebrow">
+            ABOUT THE PROJECT
+        </span>
+
+        <h2>Making communication more accessible.</h2>
+
+        <p>
+            ASL Studio is a webcam-based American Sign Language alphabet
+            recognition application. It combines computer vision and deep
+            learning to recognise handshapes and convert accepted letters
+            into text that users can edit and read aloud.
+        </p>
+
+        <div class="about-tags">
+            <span class="about-tag">Computer Vision</span>
+            <span class="about-tag">Deep Learning</span>
+            <span class="about-tag">Real-Time Recognition</span>
+            <span class="about-tag">Assistive Technology</span>
+        </div>
+
+    </section>
+
+    <!-- Project overview -->
+
+    <section class="about-section">
+
+        <div class="about-section-heading">
+            <h2>Project overview</h2>
+            <p>Why the application was developed and how it helps.</p>
+        </div>
+
+        <div class="about-overview">
+
+            <h3>About ASL Studio</h3>
+
+            <p>
+                Sign language is an important means of communication for
+                many people who are deaf or hard of hearing. Communication
+                barriers can arise when people do not understand the same
+                sign language.
+            </p>
+
+            <p>
+                This project explores how computer vision and deep learning
+                can help recognise American Sign Language alphabet
+                handshapes through an ordinary webcam. The system identifies
+                hand landmarks, extracts numerical features, and uses a
+                trained neural network to classify the corresponding letter.
+            </p>
+
+            <p>
+                Recognised letters can be combined into editable text.
+                The interface also provides alphabet learning references,
+                word and sentence suggestions, browser-based speech, and
+                a local history feature for saving recognition results.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- Technologies -->
+
+    <section class="about-section">
+
+        <div class="about-section-heading">
+            <h2>Technologies used</h2>
+            <p>The main tools involved in the recognition pipeline and interface.</p>
+        </div>
+
+        <div class="technology-grid">
+
+            <article class="technology-card">
+                <div class="technology-icon">Py</div>
+                <h3>Python</h3>
+                <p>
+                    The main programming language used for the backend,
+                    inference pipeline, and application logic.
+                </p>
+            </article>
+
+            <article class="technology-card">
+                <div class="technology-icon">CV</div>
+                <h3>OpenCV</h3>
+                <p>
+                    Captures webcam frames, processes video, draws the
+                    recognition overlay, and streams images to the interface.
+                </p>
+            </article>
+
+            <article class="technology-card">
+                <div class="technology-icon">MP</div>
+                <h3>MediaPipe</h3>
+                <p>
+                    Detects the hand and extracts its 21 landmark points
+                    for feature calculation.
+                </p>
+            </article>
+
+            <article class="technology-card">
+                <div class="technology-icon">ML</div>
+                <h3>TensorFlow and Keras</h3>
+                <p>
+                    Load and execute the trained Multilayer Perceptron
+                    model that classifies the extracted hand features.
+                </p>
+            </article>
+
+            <article class="technology-card">
+                <div class="technology-icon">Fl</div>
+                <h3>Flask</h3>
+                <p>
+                    Connects the Python recognition pipeline to the
+                    web interface and provides application routes and APIs.
+                </p>
+            </article>
+
+            <article class="technology-card">
+                <div class="technology-icon">UI</div>
+                <h3>HTML, CSS and JavaScript</h3>
+                <p>
+                    Provide the dashboard, learning pages, recognition
+                    controls, suggestions, and interactive interface.
+                </p>
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- Recognition pipeline -->
+
+    <section class="about-section">
+
+        <div class="about-section-heading">
+            <h2>How recognition works</h2>
+            <p>From a webcam image to a recognised alphabet character.</p>
+        </div>
+
+        <div class="pipeline">
+
+            <article class="pipeline-step">
+                <div class="pipeline-number">01</div>
+
+                <h3>Capture</h3>
+
+                <p>
+                    OpenCV captures a frame from the webcam and prepares
+                    it for processing.
+                </p>
+            </article>
+
+            <article class="pipeline-step">
+                <div class="pipeline-number">02</div>
+
+                <h3>Extract landmarks</h3>
+
+                <p>
+                    MediaPipe detects 21 hand landmarks. The x and y
+                    coordinates are extracted and normalised.
+                </p>
+            </article>
+
+            <article class="pipeline-step">
+                <div class="pipeline-number">03</div>
+
+                <h3>Classify</h3>
+
+                <p>
+                    The trained MLP receives 42 numerical features and
+                    produces class probabilities for the alphabet.
+                </p>
+            </article>
+
+            <article class="pipeline-step">
+                <div class="pipeline-number">04</div>
+
+                <h3>Display text</h3>
+
+                <p>
+                    Stable letter predictions are added to the text area,
+                    where users can edit, save, or speak their message.
+                </p>
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- Model details -->
+
+    <section class="about-section">
+
+        <div class="about-section-heading">
+            <h2>Inside the recognition model</h2>
+            <p>A closer look at the hand features and neural network.</p>
+        </div>
+
+        <div class="model-grid">
+
+            <article class="model-card">
+
+                <h3>Hand landmark features</h3>
+
+                <p>
+                    MediaPipe Hands provides 21 landmarks for one detected
+                    hand. Each landmark contributes an x and y coordinate.
+                </p>
+
+                <p>
+                    The coordinates are translated relative to the wrist
+                    and scaled before being flattened into a feature vector.
+                </p>
+
+                <div class="model-code">
+                    21 landmarks<br>
+                    × 2 coordinates<br>
+                    = 42 input features
+                </div>
+
+            </article>
+
+            <article class="model-card">
+
+                <h3>Multilayer Perceptron (MLP)</h3>
+
+                <p>
+                    The existing trained neural network classifies the
+                    feature vector into one of the 26 alphabet classes.
+                </p>
+
+                <div class="model-code">
+                    Input: 42 features<br>
+                    Dense: 128 neurons, ReLU<br>
+                    Dropout: 0.2<br>
+                    Dense: 128 neurons, ReLU<br>
+                    Dropout: 0.2<br>
+                    Output: 26 classes, Softmax
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- Application features -->
+
+    <section class="about-section">
+
+        <div class="about-section-heading">
+            <h2>Application features</h2>
+            <p>Tools that support recognition and practice.</p>
+        </div>
+
+        <div class="feature-grid">
+
+            <article class="feature-card">
+                <h3>Live recognition</h3>
+                <p>
+                    View the webcam feed, detected hand landmarks,
+                    predicted letter, confidence, and composed text.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <h3>Learn ASL</h3>
+                <p>
+                    Browse alphabet references, review instructions,
+                    and open live practice for a selected letter.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <h3>Text suggestions</h3>
+                <p>
+                    Receive vocabulary-based word completions, possible
+                    next letters, and predefined sentence suggestions.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <h3>Text-to-speech</h3>
+                <p>
+                    Use the browser's speech synthesis capabilities
+                    to read composed text aloud.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <h3>Recognition history</h3>
+                <p>
+                    Save recognition text locally and review, search,
+                    or delete saved records.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <h3>Interactive interface</h3>
+                <p>
+                    Navigate between the dashboard, learning resources,
+                    recognition page, history, and user guidance.
+                </p>
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- Scope and limitations -->
+
+    <section class="about-section">
+
+        <div class="about-section-heading">
+            <h2>Scope of the system</h2>
+            <p>What the current implementation is designed to do.</p>
+        </div>
+
+        <div class="scope-card">
+
+            <h3>Alphabet-level recognition</h3>
+
+            <p>
+                The current classifier focuses on recognising isolated
+                ASL alphabet handshapes. Recognised letters can be combined
+                into text, but this does not constitute complete ASL
+                sentence understanding or automatic word-level sign
+                recognition. Letters J and Z involve movement, which a
+                primarily static-pose classifier may not recognise
+                completely.
+            </p>
+
+        </div>
+
+    </section>
+
+    <!-- Call to action -->
+
+    <section class="about-footer">
+
+        <h2>Explore ASL Studio</h2>
+
+        <p>
+            Try real-time recognition, explore the alphabet, and build
+            text using the interactive tools available in the application.
+        </p>
+
+        <a
+            href="{{ url_for('live') }}"
+            class="about-footer-link">
+            Start Live Recognition →
+        </a>
+
+    </section>
+
+</div>
+
+{% endblock %}

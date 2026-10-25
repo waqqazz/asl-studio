@@ -1,0 +1,539 @@
+{% extends "base.html" %}
+
+{% block title %}Settings | ASL Studio{% endblock %}
+
+{% block heading %}Settings{% endblock %}
+
+{% block lede %}
+Configure your camera, recognition preferences, and appearance.
+{% endblock %}
+
+{% block actions %}
+<a href="{{ url_for('live') }}" class="btn btn-primary">
+    Live Recognition →
+</a>
+{% endblock %}
+
+{% block content %}
+
+<style>
+.settings-page {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.settings-intro {
+    padding: 28px;
+    margin-bottom: 25px;
+    border-radius: 20px;
+    background: linear-gradient(125deg, #192943, #354f80);
+    color: #ffffff;
+}
+
+.settings-intro h2 {
+    margin: 0 0 10px;
+    color: #ffffff !important;
+    font-size: 26px;
+}
+
+.settings-intro p {
+    max-width: 650px;
+    margin: 0;
+    color: #e2e9f7 !important;
+    font-size: 14px;
+    line-height: 1.9;
+}
+
+.settings-section {
+    margin-bottom: 25px;
+    padding: 26px;
+    border: 1px solid #e0e4ec;
+    border-radius: 18px;
+    background: #ffffff;
+    color: #202536;
+}
+
+.settings-section h3 {
+    margin: 0 0 8px;
+    color: #202536 !important;
+    font-size: 19px;
+}
+
+.settings-description {
+    margin: 0 0 24px;
+    color: #657086 !important;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 21px 0;
+    border-top: 1px solid #edf0f5;
+}
+
+.setting-info {
+    flex: 1;
+}
+
+.setting-info h4 {
+    margin: 0 0 7px;
+    color: #202536 !important;
+    font-size: 15px;
+}
+
+.setting-info p {
+    max-width: 520px;
+    margin: 0;
+    color: #657086 !important;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.setting-control {
+    width: 230px;
+    max-width: 45%;
+    flex-shrink: 0;
+}
+
+.setting-select {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #d5dce8;
+    border-radius: 10px;
+    background: #ffffff;
+    color: #202536;
+    font: inherit;
+    outline: none;
+}
+
+.setting-select:focus {
+    border-color: #526fe5;
+    box-shadow: 0 0 0 3px rgba(82, 111, 229, 0.12);
+}
+
+.range-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.range-value {
+    color: #405bd0;
+    font-size: 14px;
+    font-weight: 750;
+    white-space: nowrap;
+}
+
+.setting-range {
+    display: block;
+    width: 100%;
+    accent-color: #526fe5;
+    cursor: pointer;
+}
+
+.range-labels {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 7px;
+    color: #778196;
+    font-size: 11px;
+}
+
+.settings-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 18px;
+    margin-bottom: 25px;
+    border: 1px solid #dce5ff;
+    border-radius: 14px;
+    background: #edf2ff;
+}
+
+.note-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #dbe5ff;
+    color: #3554ba;
+    font-weight: 750;
+}
+
+.settings-note h4 {
+    margin: 1px 0 6px;
+    color: #263c78 !important;
+    font-size: 14px;
+}
+
+.settings-note p {
+    margin: 0;
+    color: #3c4b71 !important;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.settings-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.settings-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 7px;
+    padding: 12px 18px;
+    border: 1px solid #d5dce8;
+    border-radius: 11px;
+    background: #ffffff;
+    color: #202536;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.settings-button.primary {
+    background: #526fe5;
+    border-color: #526fe5;
+    color: #ffffff;
+}
+
+.settings-button.primary:hover {
+    background: #405bd0;
+}
+
+.settings-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.settings-status {
+    display: none;
+    padding: 13px 15px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.settings-status.success {
+    display: block;
+    background: #e8f7ed;
+    color: #17663a;
+}
+
+.settings-status.error {
+    display: block;
+    background: #fff0f0;
+    color: #a32323;
+}
+
+.settings-footer {
+    margin-top: 18px;
+    color: var(--text, #cbd5e1);
+    font-size: 12px;
+    line-height: 1.8;
+}
+
+@media (max-width: 650px) {
+    .settings-intro {
+        padding: 22px;
+    }
+
+    .settings-section {
+        padding: 20px;
+    }
+
+    .setting-row {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .setting-control {
+        width: 100%;
+        max-width: none;
+    }
+
+    .settings-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .settings-button {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+</style>
+
+<div class="settings-page">
+
+    <section class="settings-intro">
+        <h2>Make ASL Studio work for you.</h2>
+        <p>
+            Adjust the appearance, camera, and recognition behaviour to suit
+            your setup. Theme preferences are remembered in this browser;
+            recognition settings are saved by the application.
+        </p>
+    </section>
+
+    <div class="settings-status" id="settingsStatus" role="status" aria-live="polite"></div>
+
+    <!-- Appearance preferences are stored locally in this browser. -->
+    <section class="settings-section appearance-setting-panel">
+        <h3>Appearance</h3>
+        <p class="settings-description">
+            Choose the look that's easiest to read. The theme applies across all ASL Studio pages and stays selected when you return.
+        </p>
+
+        <div class="setting-row">
+            <div class="setting-info">
+                <h4>Theme</h4>
+                <p>Switch between a dark interface and a light interface.</p>
+            </div>
+            <div class="setting-control">
+                <select class="setting-select" id="themeModeSelect" aria-label="Color theme">
+                    <option value="dark">Dark mode</option>
+                    <option value="light">Light mode</option>
+                </select>
+            </div>
+        </div>
+    </section>
+
+    <form id="settingsForm">
+
+        <!-- Camera settings -->
+        <section class="settings-section">
+            <h3>Camera</h3>
+            <p class="settings-description">
+                Select the webcam that ASL Studio should use for live recognition.
+            </p>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <h4>Camera device</h4>
+                    <p>
+                        Camera 0 is usually the default webcam. Try another device index if you have multiple cameras connected.
+                    </p>
+                </div>
+                <div class="setting-control">
+                    <select class="setting-select" id="cameraIndex" name="camera_index">
+                        <option value="0">Camera 0</option>
+                        <option value="1">Camera 1</option>
+                        <option value="2">Camera 2</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Recognition settings -->
+        <section class="settings-section">
+            <h3>Recognition</h3>
+            <p class="settings-description">
+                Configure prediction confidence and the stability required before a letter is added.
+            </p>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <h4>Confidence threshold</h4>
+                    <p>
+                        A prediction must meet this confidence level to be accepted. Higher values can reject more uncertain predictions.
+                    </p>
+                </div>
+                <div class="setting-control">
+                    <div class="range-top">
+                        <span class="range-value" id="confidenceValue">60%</span>
+                    </div>
+                    <input class="setting-range" type="range" id="confidenceThreshold" min="30" max="95" step="5" value="60" aria-label="Confidence threshold">
+                    <div class="range-labels">
+                        <span>30% · More permissive</span>
+                        <span>95% · Stricter</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="setting-row">
+                <div class="setting-info">
+                    <h4>Stable frames required</h4>
+                    <p>
+                        Sets how many consecutive frames must show the same letter before it's added. More frames can reduce accidental repetitions but may slow entry.
+                    </p>
+                </div>
+                <div class="setting-control">
+                    <div class="range-top">
+                        <span class="range-value" id="framesValue">8 frames</span>
+                    </div>
+                    <input class="setting-range" type="range" id="requiredFrames" min="3" max="20" step="1" value="8" aria-label="Required stable frames">
+                    <div class="range-labels">
+                        <span>3 · Faster</span>
+                        <span>20 · More stable</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="settings-note">
+            <div class="note-icon">i</div>
+            <div>
+                <h4>Recommended starting point</h4>
+                <p>
+                    Start with a confidence threshold of 60% and 8 stable frames. These controls change prediction acceptance behaviour, not the trained model itself.
+                </p>
+            </div>
+        </div>
+
+        <div class="settings-actions">
+            <button type="submit" class="settings-button primary" id="saveSettingsButton">Save Settings</button>
+            <button type="button" class="settings-button" id="resetSettingsButton">Restore Defaults</button>
+        </div>
+
+    </form>
+
+    <p class="settings-footer">
+        Theme preference is stored in your browser. Camera and recognition settings are stored in the application's local settings file.
+    </p>
+</div>
+
+<script>
+(() => {
+    const form = document.getElementById("settingsForm");
+    const cameraIndex = document.getElementById("cameraIndex");
+    const confidenceThreshold = document.getElementById("confidenceThreshold");
+    const requiredFrames = document.getElementById("requiredFrames");
+    const confidenceValue = document.getElementById("confidenceValue");
+    const framesValue = document.getElementById("framesValue");
+    const statusBox = document.getElementById("settingsStatus");
+    const saveButton = document.getElementById("saveSettingsButton");
+    const resetButton = document.getElementById("resetSettingsButton");
+    const themeModeSelect = document.getElementById("themeModeSelect");
+
+    const defaults = {
+        camera_index: 0,
+        confidence_threshold: 0.60,
+        required_frames: 8
+    };
+
+    function updateLabels() {
+        confidenceValue.textContent = `${confidenceThreshold.value}%`;
+        framesValue.textContent = `${requiredFrames.value} frames`;
+    }
+
+    function displayStatus(message, type = "success") {
+        statusBox.textContent = message;
+        statusBox.className = `settings-status ${type}`;
+    }
+
+    function fillForm(settings) {
+        cameraIndex.value = String(settings.camera_index ?? defaults.camera_index);
+        confidenceThreshold.value = Math.round(
+            (settings.confidence_threshold ?? defaults.confidence_threshold) * 100
+        );
+        requiredFrames.value = settings.required_frames ?? defaults.required_frames;
+        updateLabels();
+    }
+
+    async function loadSettings() {
+        try {
+            const response = await fetch("/api/settings");
+            if (!response.ok) {
+                throw new Error("Unable to load saved recognition settings.");
+            }
+            fillForm(await response.json());
+        } catch (error) {
+            fillForm(defaults);
+            displayStatus(
+                "Could not load saved camera settings. Default values are shown; check that Flask is running the current app.py.",
+                "error"
+            );
+        }
+
+        if (window.ASLTheme) {
+            themeModeSelect.value = window.ASLTheme.get();
+        }
+    }
+
+    async function saveSettings(settings) {
+        const response = await fetch("/api/settings", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(settings)
+        });
+
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || "Unable to save settings.");
+        }
+        return result;
+    }
+
+    confidenceThreshold.addEventListener("input", updateLabels);
+    requiredFrames.addEventListener("input", updateLabels);
+
+    // Theme applies immediately and is persisted in localStorage by theme.js.
+    themeModeSelect.addEventListener("change", () => {
+        if (window.ASLTheme) {
+            window.ASLTheme.set(themeModeSelect.value);
+        }
+    });
+
+    form.addEventListener("submit", async event => {
+        event.preventDefault();
+        saveButton.disabled = true;
+        saveButton.textContent = "Saving...";
+
+        const settings = {
+            camera_index: Number(cameraIndex.value),
+            confidence_threshold: Number(confidenceThreshold.value) / 100,
+            required_frames: Number(requiredFrames.value)
+        };
+
+        try {
+            await saveSettings(settings);
+            displayStatus("Recognition settings saved successfully.");
+        } catch (error) {
+            displayStatus(error.message, "error");
+        } finally {
+            saveButton.disabled = false;
+            saveButton.textContent = "Save Settings";
+        }
+    });
+
+    resetButton.addEventListener("click", async () => {
+        fillForm(defaults);
+        themeModeSelect.value = "dark";
+        if (window.ASLTheme) {
+            window.ASLTheme.set("dark");
+        }
+
+        resetButton.disabled = true;
+        try {
+            await saveSettings(defaults);
+            displayStatus("Default settings restored. Dark mode is now selected.");
+        } catch (error) {
+            displayStatus(error.message, "error");
+        } finally {
+            resetButton.disabled = false;
+        }
+    });
+
+    loadSettings();
+})();
+</script>
+
+{% endblock %}

@@ -1,0 +1,33 @@
+dataset/
+*.mp4
+__pycache__/
+*.pyc
+handenv/
+.venv/
+data/*.db
+data/settings.json
+# Python virtual environment
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables and secrets
+.env
+.env.*
+
+# Editor files
+.vscode/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp

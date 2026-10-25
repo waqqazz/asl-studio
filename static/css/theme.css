@@ -1,0 +1,647 @@
+/* =========================================================
+   ASL STUDIO GLOBAL THEMES
+   Loaded after app.css. Page-specific text remains readable
+   in both themes; learning illustrations retain their image colors.
+   ========================================================= */
+
+:root,
+html[data-theme="light"] {
+  color-scheme: light;
+  --theme-page: #f3f5fa;
+  --theme-sidebar: #ffffff;
+  --theme-surface: #ffffff;
+  --theme-surface-alt: #f5f7fb;
+  --theme-text: #202536;
+  --theme-text-soft: #596478;
+  --theme-border: #e0e5ef;
+  --theme-hover: #eef2fa;
+  --theme-input: #ffffff;
+  --theme-shadow: 0 10px 28px rgba(25, 38, 68, 0.06);
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --theme-page: #0e1422;
+  --theme-sidebar: #0a1020;
+  --theme-surface: #151e2f;
+  --theme-surface-alt: #1b263a;
+  --theme-text: #edf2fb;
+  --theme-text-soft: #b4bfd2;
+  --theme-border: #2c394f;
+  --theme-hover: #202d43;
+  --theme-input: #111a2a;
+  --theme-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
+}
+
+html[data-theme] body {
+  background: var(--theme-page) !important;
+  color: var(--theme-text) !important;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+html[data-theme] .app-shell,
+html[data-theme] .main,
+html[data-theme] .content {
+  background: var(--theme-page) !important;
+  color: var(--theme-text) !important;
+}
+
+html[data-theme] .sidebar {
+  background: var(--theme-sidebar) !important;
+  color: var(--theme-text) !important;
+  border-color: var(--theme-border) !important;
+}
+
+html[data-theme] .brand strong,
+html[data-theme] .brand span,
+html[data-theme] .sidebar .nav-link,
+html[data-theme] .sidebar .muted {
+  color: var(--theme-text) !important;
+}
+
+html[data-theme] .sidebar .nav-link:hover {
+  background: var(--theme-hover) !important;
+}
+
+html[data-theme] .topbar {
+  background: var(--theme-page) !important;
+  color: var(--theme-text) !important;
+  border-color: var(--theme-border) !important;
+}
+
+html[data-theme] .topbar h1 {
+  color: var(--theme-text) !important;
+}
+
+html[data-theme] .topbar .lede {
+  color: var(--theme-text-soft) !important;
+}
+
+.topbar-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.global-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 10px 13px;
+  border: 1px solid var(--theme-border);
+  border-radius: 11px;
+  background: var(--theme-surface);
+  color: var(--theme-text) !important;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.global-theme-toggle:hover {
+  background: var(--theme-hover);
+}
+
+.global-theme-toggle:focus-visible {
+  outline: 3px solid #8299f9;
+  outline-offset: 3px;
+}
+
+/* Generic card/surface components shared across app pages. */
+html[data-theme="light"] .card,
+html[data-theme="light"] .panel,
+html[data-theme="light"] .stat-card,
+html[data-theme="light"] .metric-card,
+html[data-theme="light"] .dashboard-card,
+html[data-theme="light"] .history-panel,
+html[data-theme="light"] .history-stat-card,
+html[data-theme="light"] .settings-section,
+html[data-theme="light"] .about-overview,
+html[data-theme="light"] .technology-card,
+html[data-theme="light"] .pipeline-step,
+html[data-theme="light"] .model-card,
+html[data-theme="light"] .feature-card,
+html[data-theme="light"] .about-footer,
+html[data-theme="light"] .guide-step,
+html[data-theme="light"] .control-card,
+html[data-theme="light"] .guide-link-card,
+html[data-theme="light"] .troubleshoot-list,
+html[data-theme="light"] .troubleshoot-item,
+html[data-theme="light"] .guide-cta,
+html[data-theme="light"] .learn-note,
+html[data-theme="light"] .video-section,
+html[data-theme="light"] .letter-card,
+html[data-theme="light"] .history-table-wrap {
+  background: #ffffff !important;
+  color: #202536 !important;
+  border-color: #e0e5ef !important;
+}
+
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .metric-card,
+html[data-theme="dark"] .dashboard-card,
+html[data-theme="dark"] .history-panel,
+html[data-theme="dark"] .history-stat-card,
+html[data-theme="dark"] .settings-section,
+html[data-theme="dark"] .about-overview,
+html[data-theme="dark"] .technology-card,
+html[data-theme="dark"] .pipeline-step,
+html[data-theme="dark"] .model-card,
+html[data-theme="dark"] .feature-card,
+html[data-theme="dark"] .about-footer,
+html[data-theme="dark"] .guide-step,
+html[data-theme="dark"] .control-card,
+html[data-theme="dark"] .guide-link-card,
+html[data-theme="dark"] .troubleshoot-list,
+html[data-theme="dark"] .troubleshoot-item,
+html[data-theme="dark"] .guide-cta,
+html[data-theme="dark"] .learn-note,
+html[data-theme="dark"] .video-section,
+html[data-theme="dark"] .letter-card,
+html[data-theme="dark"] .history-table-wrap {
+  background: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+  border-color: var(--theme-border) !important;
+  box-shadow: var(--theme-shadow);
+}
+
+/* Headings/descriptions in common card families. */
+html[data-theme="light"] .about-overview h3,
+html[data-theme="light"] .technology-card h3,
+html[data-theme="light"] .pipeline-step h3,
+html[data-theme="light"] .model-card h3,
+html[data-theme="light"] .feature-card h3,
+html[data-theme="light"] .about-footer h2,
+html[data-theme="light"] .step-content h3,
+html[data-theme="light"] .control-card h3,
+html[data-theme="light"] .guide-link-card h3,
+html[data-theme="light"] .troubleshoot-item h3,
+html[data-theme="light"] .guide-cta h2,
+html[data-theme="light"] .history-panel-header h2,
+html[data-theme="light"] .settings-section h3,
+html[data-theme="light"] .settings-section h4,
+html[data-theme="light"] .learn-toolbar h2,
+html[data-theme="light"] .letter-name {
+  color: #202536 !important;
+  -webkit-text-fill-color: #202536 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="light"] .about-overview p,
+html[data-theme="light"] .technology-card p,
+html[data-theme="light"] .pipeline-step p,
+html[data-theme="light"] .model-card p,
+html[data-theme="light"] .feature-card p,
+html[data-theme="light"] .about-footer p,
+html[data-theme="light"] .step-content p,
+html[data-theme="light"] .step-content ul,
+html[data-theme="light"] .step-content li,
+html[data-theme="light"] .control-card p,
+html[data-theme="light"] .guide-link-card p,
+html[data-theme="light"] .troubleshoot-item p,
+html[data-theme="light"] .guide-cta p,
+html[data-theme="light"] .settings-description,
+html[data-theme="light"] .setting-info p,
+html[data-theme="light"] .history-panel-header p,
+html[data-theme="light"] .learn-toolbar p {
+  color: #596478 !important;
+  -webkit-text-fill-color: #596478 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] .about-overview h3,
+html[data-theme="dark"] .technology-card h3,
+html[data-theme="dark"] .pipeline-step h3,
+html[data-theme="dark"] .model-card h3,
+html[data-theme="dark"] .feature-card h3,
+html[data-theme="dark"] .about-footer h2,
+html[data-theme="dark"] .step-content h3,
+html[data-theme="dark"] .control-card h3,
+html[data-theme="dark"] .guide-link-card h3,
+html[data-theme="dark"] .troubleshoot-item h3,
+html[data-theme="dark"] .guide-cta h2,
+html[data-theme="dark"] .history-panel-header h2,
+html[data-theme="dark"] .settings-section h3,
+html[data-theme="dark"] .settings-section h4,
+html[data-theme="dark"] .learn-toolbar h2,
+html[data-theme="dark"] .letter-name,
+html[data-theme="dark"] .history-stat-value,
+html[data-theme="dark"] .history-text {
+  color: #f1f5fb !important;
+  -webkit-text-fill-color: #f1f5fb !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] .about-overview p,
+html[data-theme="dark"] .technology-card p,
+html[data-theme="dark"] .pipeline-step p,
+html[data-theme="dark"] .model-card p,
+html[data-theme="dark"] .feature-card p,
+html[data-theme="dark"] .about-footer p,
+html[data-theme="dark"] .step-content p,
+html[data-theme="dark"] .step-content ul,
+html[data-theme="dark"] .step-content li,
+html[data-theme="dark"] .control-card p,
+html[data-theme="dark"] .guide-link-card p,
+html[data-theme="dark"] .troubleshoot-item p,
+html[data-theme="dark"] .guide-cta p,
+html[data-theme="dark"] .settings-description,
+html[data-theme="dark"] .setting-info p,
+html[data-theme="dark"] .history-panel-header p,
+html[data-theme="dark"] .learn-toolbar p,
+html[data-theme="dark"] .history-time,
+html[data-theme="dark"] .history-duration,
+html[data-theme="dark"] .history-footer {
+  color: #b8c3d6 !important;
+  -webkit-text-fill-color: #b8c3d6 !important;
+  opacity: 1 !important;
+}
+
+/* Section headings sit directly on the page background. */
+html[data-theme="light"] .guide-section-heading h2,
+html[data-theme="light"] .about-section-heading h2 {
+  color: #202536 !important;
+  -webkit-text-fill-color: #202536 !important;
+}
+
+html[data-theme="light"] .guide-section-heading p,
+html[data-theme="light"] .about-section-heading p {
+  color: #596478 !important;
+  -webkit-text-fill-color: #596478 !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] .guide-section-heading h2,
+html[data-theme="dark"] .about-section-heading h2 {
+  color: #f1f5fb !important;
+  -webkit-text-fill-color: #f1f5fb !important;
+}
+
+html[data-theme="dark"] .guide-section-heading p,
+html[data-theme="dark"] .about-section-heading p {
+  color: #b8c3d6 !important;
+  -webkit-text-fill-color: #b8c3d6 !important;
+  opacity: 1 !important;
+}
+
+/* Settings controls */
+html[data-theme] .setting-select,
+html[data-theme] .history-search,
+html[data-theme] .learn-search,
+html[data-theme] input[type="text"],
+html[data-theme] input[type="search"],
+html[data-theme] input[type="number"],
+html[data-theme] textarea,
+html[data-theme] select {
+  background: var(--theme-input) !important;
+  color: var(--theme-text) !important;
+  border-color: var(--theme-border) !important;
+}
+
+html[data-theme] input::placeholder,
+html[data-theme] textarea::placeholder {
+  color: var(--theme-text-soft) !important;
+  opacity: 1 !important;
+}
+
+/* Alphabet cards and the modal. Keep the image background white. */
+html[data-theme="dark"] .letter-card {
+  background: var(--theme-surface) !important;
+  border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .letter-symbol {
+  background: #e9eef8 !important;
+  color: #172033 !important;
+}
+
+html[data-theme="dark"] .letter-hint {
+  color: #b8c3d6 !important;
+}
+
+html[data-theme="dark"] .learn-modal-card {
+  background: #151e2f !important;
+  color: #edf2fb !important;
+  border-color: #2c394f !important;
+}
+
+html[data-theme="dark"] .learn-modal-card h2,
+html[data-theme="dark"] .learn-modal-card h3,
+html[data-theme="dark"] .learn-modal-card .detail-heading {
+  color: #f1f5fb !important;
+  -webkit-text-fill-color: #f1f5fb !important;
+}
+
+html[data-theme="dark"] .learn-modal-card p,
+html[data-theme="dark"] .learn-modal-card li {
+  color: #c2ccdc !important;
+  -webkit-text-fill-color: #c2ccdc !important;
+}
+
+html[data-theme="dark"] .sign-reference {
+  background: #1b263a !important;
+  border-color: #33425b !important;
+}
+
+html[data-theme="dark"] .sign-reference strong,
+html[data-theme="dark"] .sign-reference .reference-eyebrow {
+  color: #eaf0fb !important;
+}
+
+html[data-theme="dark"] .sign-reference .reference-description {
+  color: #c2ccdc !important;
+}
+
+html[data-theme="dark"] .image-fallback {
+  background: #101827 !important;
+  border-color: #44516a !important;
+}
+
+html[data-theme="dark"] .fallback-letter {
+  color: #f1f5fb !important;
+}
+
+html[data-theme="dark"] .image-fallback p {
+  color: #c2ccdc !important;
+}
+
+/* Tables */
+html[data-theme="dark"] .history-table {
+  background: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .history-table thead {
+  background: #202c42 !important;
+}
+
+html[data-theme="dark"] .history-table th {
+  color: #c4cee0 !important;
+}
+
+html[data-theme="dark"] .history-table td {
+  color: #dbe3f0 !important;
+  border-color: #2c394f !important;
+}
+
+html[data-theme="dark"] .history-table tbody tr:hover {
+  background: #1c2940 !important;
+}
+
+/* Blue tip panels deliberately stay light, with dark accessible text. */
+html[data-theme] .guide-tip,
+html[data-theme] .settings-note,
+html[data-theme] .movement-tip,
+html[data-theme] .scope-card {
+  background: #edf2ff !important;
+  border-color: #d5e0ff !important;
+}
+
+html[data-theme] .guide-tip h3,
+html[data-theme] .settings-note h4,
+html[data-theme] .movement-tip h3,
+html[data-theme] .scope-card h3 {
+  color: #263c78 !important;
+  -webkit-text-fill-color: #263c78 !important;
+}
+
+html[data-theme] .guide-tip p,
+html[data-theme] .settings-note p,
+html[data-theme] .movement-tip p,
+html[data-theme] .scope-card p {
+  color: #3c4b71 !important;
+  -webkit-text-fill-color: #3c4b71 !important;
+  opacity: 1 !important;
+}
+
+/* Appearance selector panel on Settings page. */
+html[data-theme="dark"] .appearance-setting-panel {
+  background: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+  border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .appearance-setting-panel h3,
+html[data-theme="dark"] .appearance-setting-panel label {
+  color: var(--theme-text) !important;
+}
+
+html[data-theme="dark"] .appearance-setting-panel p {
+  color: var(--theme-text-soft) !important;
+}
+
+/* Small screens: keep the global toggle usable without squeezing the title. */
+@media (max-width: 700px) {
+  .topbar-tools {
+    width: 100%;
+    justify-content: flex-start;
+    margin-top: 12px;
+  }
+
+  .global-theme-toggle {
+    min-height: 38px;
+    padding: 9px 11px;
+  }
+}
+
+/* Additional live-recognition and dashboard surfaces used by app.css. */
+html[data-theme="light"] .live-card,
+html[data-theme="light"] .live-panel,
+html[data-theme="light"] .camera-panel,
+html[data-theme="light"] .recognition-panel,
+html[data-theme="light"] .suggestion-panel,
+html[data-theme="light"] .sentence-box,
+html[data-theme="light"] .system-card,
+html[data-theme="light"] .activity-card,
+html[data-theme="light"] .dashboard-stat,
+html[data-theme="light"] .stat,
+html[data-theme="light"] .metric,
+html[data-theme="light"] .info-card {
+  background: #ffffff !important;
+  color: #202536 !important;
+  border-color: #e0e5ef !important;
+}
+
+html[data-theme="dark"] .live-card,
+html[data-theme="dark"] .live-panel,
+html[data-theme="dark"] .camera-panel,
+html[data-theme="dark"] .recognition-panel,
+html[data-theme="dark"] .suggestion-panel,
+html[data-theme="dark"] .sentence-box,
+html[data-theme="dark"] .system-card,
+html[data-theme="dark"] .activity-card,
+html[data-theme="dark"] .dashboard-stat,
+html[data-theme="dark"] .stat,
+html[data-theme="dark"] .metric,
+html[data-theme="dark"] .info-card {
+  background: var(--theme-surface) !important;
+  color: var(--theme-text) !important;
+  border-color: var(--theme-border) !important;
+}
+
+html[data-theme="light"] .live-card h2,
+html[data-theme="light"] .live-card h3,
+html[data-theme="light"] .live-panel h2,
+html[data-theme="light"] .live-panel h3,
+html[data-theme="light"] .camera-panel h2,
+html[data-theme="light"] .camera-panel h3,
+html[data-theme="light"] .recognition-panel h2,
+html[data-theme="light"] .recognition-panel h3,
+html[data-theme="light"] .suggestion-panel h2,
+html[data-theme="light"] .suggestion-panel h3,
+html[data-theme="light"] .sentence-box h2,
+html[data-theme="light"] .sentence-box h3,
+html[data-theme="light"] .system-card h2,
+html[data-theme="light"] .system-card h3,
+html[data-theme="light"] .activity-card h2,
+html[data-theme="light"] .activity-card h3,
+html[data-theme="light"] .dashboard-stat h2,
+html[data-theme="light"] .dashboard-stat h3,
+html[data-theme="light"] .stat h2,
+html[data-theme="light"] .stat h3,
+html[data-theme="light"] .metric h2,
+html[data-theme="light"] .metric h3,
+html[data-theme="light"] .info-card h2,
+html[data-theme="light"] .info-card h3 {
+  color: #202536 !important;
+  -webkit-text-fill-color: #202536 !important;
+}
+
+html[data-theme="dark"] .live-card h2,
+html[data-theme="dark"] .live-card h3,
+html[data-theme="dark"] .live-panel h2,
+html[data-theme="dark"] .live-panel h3,
+html[data-theme="dark"] .camera-panel h2,
+html[data-theme="dark"] .camera-panel h3,
+html[data-theme="dark"] .recognition-panel h2,
+html[data-theme="dark"] .recognition-panel h3,
+html[data-theme="dark"] .suggestion-panel h2,
+html[data-theme="dark"] .suggestion-panel h3,
+html[data-theme="dark"] .sentence-box h2,
+html[data-theme="dark"] .sentence-box h3,
+html[data-theme="dark"] .system-card h2,
+html[data-theme="dark"] .system-card h3,
+html[data-theme="dark"] .activity-card h2,
+html[data-theme="dark"] .activity-card h3,
+html[data-theme="dark"] .dashboard-stat h2,
+html[data-theme="dark"] .dashboard-stat h3,
+html[data-theme="dark"] .stat h2,
+html[data-theme="dark"] .stat h3,
+html[data-theme="dark"] .metric h2,
+html[data-theme="dark"] .metric h3,
+html[data-theme="dark"] .info-card h2,
+html[data-theme="dark"] .info-card h3 {
+  color: #f1f5fb !important;
+  -webkit-text-fill-color: #f1f5fb !important;
+}
+
+html[data-theme="light"] .live-card p,
+html[data-theme="light"] .live-panel p,
+html[data-theme="light"] .camera-panel p,
+html[data-theme="light"] .recognition-panel p,
+html[data-theme="light"] .suggestion-panel p,
+html[data-theme="light"] .sentence-box p,
+html[data-theme="light"] .system-card p,
+html[data-theme="light"] .activity-card p,
+html[data-theme="light"] .dashboard-stat p,
+html[data-theme="light"] .stat p,
+html[data-theme="light"] .metric p,
+html[data-theme="light"] .info-card p {
+  color: #596478 !important;
+  -webkit-text-fill-color: #596478 !important;
+}
+
+html[data-theme="dark"] .live-card p,
+html[data-theme="dark"] .live-panel p,
+html[data-theme="dark"] .camera-panel p,
+html[data-theme="dark"] .recognition-panel p,
+html[data-theme="dark"] .suggestion-panel p,
+html[data-theme="dark"] .sentence-box p,
+html[data-theme="dark"] .system-card p,
+html[data-theme="dark"] .activity-card p,
+html[data-theme="dark"] .dashboard-stat p,
+html[data-theme="dark"] .stat p,
+html[data-theme="dark"] .metric p,
+html[data-theme="dark"] .info-card p {
+  color: #b8c3d6 !important;
+  -webkit-text-fill-color: #b8c3d6 !important;
+}
+
+/* Inputs, text boxes and buttons in both modes. */
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  background-color: var(--theme-input) !important;
+  color: var(--theme-text) !important;
+  border-color: var(--theme-border) !important;
+}
+
+html[data-theme="dark"] .sentence-box,
+html[data-theme="dark"] .recognized-text,
+html[data-theme="dark"] #recognizedText,
+html[data-theme="dark"] #sentenceText {
+  color: #edf2fb !important;
+}
+
+html[data-theme="dark"] .chip,
+html[data-theme="dark"] .suggestion-chip,
+html[data-theme="dark"] .word-chip,
+html[data-theme="dark"] .letter-chip {
+  background: #202d43 !important;
+  color: #dbe6fb !important;
+  border-color: #3a4963 !important;
+}
+
+html[data-theme="light"] .chip,
+html[data-theme="light"] .suggestion-chip,
+html[data-theme="light"] .word-chip,
+html[data-theme="light"] .letter-chip {
+  background: #edf1ff !important;
+  color: #354fc2 !important;
+  border-color: #d5defe !important;
+}
+/* FIX: Main page heading in light and dark modes */
+
+/* LIGHT MODE */
+html[data-theme="light"] body .app-shell .main .topbar .topbar-title h1 {
+    color: #202536 !important;
+    -webkit-text-fill-color: #202536 !important;
+    background: none !important;
+    background-image: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+}
+
+html[data-theme="light"] body .app-shell .main .topbar .topbar-title p.lede {
+    color: #596478 !important;
+    -webkit-text-fill-color: #596478 !important;
+    opacity: 1 !important;
+}
+
+/* DARK MODE */
+html[data-theme="dark"] body .app-shell .main .topbar .topbar-title h1 {
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+    background: none !important;
+    background-image: none !important;
+    -webkit-background-clip: border-box !important;
+    background-clip: border-box !important;
+    opacity: 1 !important;
+    text-shadow: none !important;
+}
+
+html[data-theme="dark"] body .app-shell .main .topbar .topbar-title p.lede {
+    color: #b4bfd2 !important;
+    -webkit-text-fill-color: #b4bfd2 !important;
+    opacity: 1 !important;
+}

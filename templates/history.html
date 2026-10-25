@@ -1,0 +1,743 @@
+{% extends "base.html" %}
+
+{% block title %}History | ASL Studio{% endblock %}
+
+{% block heading %}Recognition History{% endblock %}
+
+{% block lede %}
+Review previously saved text and manage your recognition records.
+{% endblock %}
+
+{% block actions %}
+<a href="{{ url_for('live') }}" class="btn btn-primary">
+    Start Recognition →
+</a>
+{% endblock %}
+
+{% block content %}
+
+<style>
+.history-page {
+    max-width: 1500px;
+    margin: 0 auto;
+}
+
+.history-intro {
+    padding: 27px;
+    margin-bottom: 25px;
+    border-radius: 19px;
+    background: linear-gradient(120deg, #192943, #354d79);
+    color: #ffffff;
+}
+
+.history-intro h2 {
+    margin: 0 0 10px;
+    color: #ffffff;
+    font-size: 25px;
+}
+
+.history-intro p {
+    max-width: 680px;
+    margin: 0;
+    color: #e2e9f7;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.history-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.history-stat-card {
+    padding: 22px;
+    border: 1px solid #e0e4ec;
+    border-radius: 17px;
+    background: #ffffff;
+    color: #202536;
+}
+
+.history-stat-label {
+    margin-bottom: 12px;
+    color: #687086;
+    font-size: 13px;
+}
+
+.history-stat-value {
+    color: #202536;
+    font-size: 31px;
+    font-weight: 750;
+}
+
+.history-panel {
+    padding: 25px;
+    border: 1px solid #e0e4ec;
+    border-radius: 19px;
+    background: #ffffff;
+    color: #202536;
+}
+
+.history-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.history-panel-header h2 {
+    margin: 0 0 6px;
+    color: #202536;
+    font-size: 21px;
+}
+
+.history-panel-header p {
+    margin: 0;
+    color: #687086;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.history-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.history-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 11px 14px;
+    border: 1px solid #dce1eb;
+    border-radius: 10px;
+    background: #f5f6fa;
+    color: #202536;
+    text-decoration: none;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.history-button:hover {
+    background: #e9edf5;
+}
+
+.history-button.primary {
+    border-color: #526fe5;
+    background: #526fe5;
+    color: #ffffff;
+}
+
+.history-button.primary:hover {
+    background: #405bd0;
+}
+
+.history-button.danger {
+    border-color: #fecaca;
+    background: #fff1f2;
+    color: #b42336;
+}
+
+.history-search-row {
+    margin-bottom: 20px;
+}
+
+.history-search {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 450px;
+    padding: 12px 14px;
+    border: 1px solid #dce1eb;
+    border-radius: 11px;
+    background: #ffffff;
+    color: #202536;
+    font: inherit;
+    outline: none;
+}
+
+.history-search::placeholder {
+    color: #7b8496;
+    opacity: 1;
+}
+
+.history-search:focus {
+    border-color: #526fe5;
+    box-shadow: 0 0 0 3px rgba(82, 111, 229, 0.10);
+}
+
+.history-status {
+    display: none;
+    padding: 12px 15px;
+    margin-bottom: 17px;
+    border-radius: 10px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.history-status.success {
+    display: block;
+    background: #e8f7ed;
+    color: #17663a;
+}
+
+.history-status.error {
+    display: block;
+    background: #fff0f0;
+    color: #a32323;
+}
+
+.history-table-wrap {
+    overflow-x: auto;
+    border: 1px solid #e5e8ef;
+    border-radius: 13px;
+}
+
+.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+.history-table thead {
+    background: #f5f7fb;
+}
+
+.history-table th {
+    padding: 14px 15px;
+    color: #596478;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.history-table td {
+    padding: 16px 15px;
+    border-top: 1px solid #edf0f5;
+    color: #343b4d;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.history-table tbody tr:hover {
+    background: #fafbfe;
+}
+
+.history-text {
+    min-width: 180px;
+    max-width: 420px;
+    color: #202536 !important;
+    font-size: 14px !important;
+    font-weight: 600;
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+}
+
+.history-time {
+    min-width: 145px;
+    color: #596478 !important;
+    white-space: nowrap;
+}
+
+.history-duration {
+    color: #596478 !important;
+    white-space: nowrap;
+}
+
+.delete-record {
+    padding: 8px 11px;
+    border: 1px solid #fecaca;
+    border-radius: 9px;
+    background: #fff1f2;
+    color: #b42336;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.delete-record:hover {
+    background: #ffe0e3;
+}
+
+.history-empty {
+    padding: 45px 20px;
+    text-align: center;
+}
+
+.history-empty-symbol {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 62px;
+    height: 62px;
+    margin: 0 auto 16px;
+    border-radius: 17px;
+    background: #edf1fb;
+    color: #526fe5;
+    font-size: 27px;
+}
+
+.history-empty h3 {
+    margin: 0 0 8px;
+    color: #202536;
+    font-size: 18px;
+}
+
+.history-empty p {
+    max-width: 420px;
+    margin: 0 auto 20px;
+    color: #687086;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.history-footer {
+    margin-top: 20px;
+    color: #687086;
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+@media (max-width: 650px) {
+    .history-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .history-panel {
+        padding: 17px;
+    }
+
+    .history-panel-header {
+        align-items: flex-start;
+    }
+
+    .history-panel-header h2 {
+        font-size: 19px;
+    }
+
+    .history-intro {
+        padding: 22px;
+    }
+
+    .history-stat-value {
+        font-size: 27px;
+    }
+}
+</style>
+
+<div class="history-page">
+
+    <section class="history-intro">
+        <h2>Your recognition, all in one place.</h2>
+
+        <p>
+            Keep track of your ASL practice. Save recognized text,
+            search previous entries, and remove records you no longer need.
+        </p>
+    </section>
+
+    <!-- Statistics -->
+
+    <section class="history-stats">
+
+        <div class="history-stat-card">
+            <div class="history-stat-label">
+                Saved sessions
+            </div>
+
+            <div class="history-stat-value" id="totalSessions">
+                {{ total_sessions }}
+            </div>
+        </div>
+
+        <div class="history-stat-card">
+            <div class="history-stat-label">
+                Total characters saved
+            </div>
+
+            <div class="history-stat-value" id="totalCharacters">
+                {{ total_characters }}
+            </div>
+        </div>
+
+    </section>
+
+    <!-- History records -->
+
+    <section class="history-panel">
+
+        <div class="history-panel-header">
+
+            <div>
+                <h2>Saved recognition records</h2>
+
+                <p>
+                    Only records you save are stored in your history.
+                </p>
+            </div>
+
+            <div class="history-actions">
+
+                <button
+                    type="button"
+                    class="history-button primary"
+                    id="saveCurrentButton">
+                    + Save Current Text
+                </button>
+
+                <button
+                    type="button"
+                    class="history-button danger"
+                    id="clearHistoryButton"
+                    {% if not records %}disabled{% endif %}>
+                    Clear History
+                </button>
+
+            </div>
+
+        </div>
+
+        <div
+            class="history-status"
+            id="historyStatus"
+            role="status"
+            aria-live="polite">
+        </div>
+
+        <div class="history-search-row">
+            <input
+                type="search"
+                class="history-search"
+                id="historySearch"
+                placeholder="Search saved text..."
+                aria-label="Search recognition history">
+        </div>
+
+        {% if records %}
+
+        <div class="history-table-wrap">
+
+            <table class="history-table">
+
+                <thead>
+                    <tr>
+                        <th>Date &amp; Time</th>
+                        <th>Recognized Text</th>
+                        <th>Duration</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="historyTableBody">
+
+                    {% for record in records %}
+
+                    <tr
+                        data-history-id="{{ record.id }}"
+                        data-search-text="{{ record.recognized_text|lower }}">
+
+                        <td class="history-time">
+                            {{ record.created_at }}
+                        </td>
+
+                        <td class="history-text">
+                            {{ record.recognized_text }}
+                        </td>
+
+                        <td class="history-duration">
+
+                            {% if record.duration_seconds > 0 %}
+
+                                {% if record.duration_seconds >= 60 %}
+                                    {{ record.duration_seconds // 60 }}m
+                                    {{ record.duration_seconds % 60 }}s
+                                {% else %}
+                                    {{ record.duration_seconds }}s
+                                {% endif %}
+
+                            {% else %}
+                                —
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            <button
+                                type="button"
+                                class="delete-record"
+                                data-delete-id="{{ record.id }}">
+                                Delete
+                            </button>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="history-empty" id="searchEmpty" style="display:none;">
+            <h3>No matching records</h3>
+            <p>Try a different search term.</p>
+        </div>
+
+        {% else %}
+
+        <div class="history-empty" id="emptyHistory">
+
+            <div class="history-empty-symbol">
+                ◷
+            </div>
+
+            <h3>No saved sessions yet</h3>
+
+            <p>
+                Start Live Recognition, form some text, and return here
+                to save it. Your saved entries will appear on this page.
+            </p>
+
+            <a
+                href="{{ url_for('live') }}"
+                class="history-button primary">
+                Start Recognition →
+            </a>
+
+        </div>
+
+        <div
+            class="history-table-wrap"
+            id="emptySearchResults"
+            style="display:none;">
+        </div>
+
+        {% endif %}
+
+        <div class="history-footer">
+            Your saved history is kept locally in the application's
+            SQLite database.
+        </div>
+
+    </section>
+
+</div>
+
+<script>
+(() => {
+    const statusBox = document.getElementById("historyStatus");
+    const saveButton = document.getElementById("saveCurrentButton");
+    const clearButton = document.getElementById("clearHistoryButton");
+    const searchInput = document.getElementById("historySearch");
+    const tableBody = document.getElementById("historyTableBody");
+
+    function showStatus(message, type = "success") {
+        statusBox.textContent = message;
+        statusBox.className = `history-status ${type}`;
+    }
+
+    async function postJSON(url) {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({})
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.error || "The request could not be completed."
+            );
+        }
+
+        return data;
+    }
+
+    function updateStatistics() {
+        const rows = tableBody
+            ? Array.from(tableBody.querySelectorAll("tr"))
+            : [];
+
+        let characters = 0;
+
+        rows.forEach(row => {
+            const textCell = row.querySelector(".history-text");
+
+            if (textCell) {
+                characters += textCell.textContent.length;
+            }
+        });
+
+        document.getElementById("totalSessions").textContent =
+            String(rows.length);
+
+        document.getElementById("totalCharacters").textContent =
+            String(characters);
+    }
+
+    function updateEmptyState() {
+        const rows = tableBody
+            ? Array.from(tableBody.querySelectorAll("tr"))
+            : [];
+
+        const hasRows = rows.length > 0;
+
+        const emptyHistory = document.getElementById("emptyHistory");
+
+        if (emptyHistory) {
+            emptyHistory.style.display = hasRows ? "none" : "block";
+        }
+
+        const clearButton = document.getElementById("clearHistoryButton");
+
+        if (clearButton) {
+            clearButton.disabled = !hasRows;
+        }
+
+        updateStatistics();
+        filterHistory();
+    }
+
+    function filterHistory() {
+        const query = searchInput.value.trim().toLowerCase();
+
+        const rows = tableBody
+            ? Array.from(tableBody.querySelectorAll("tr"))
+            : [];
+
+        let visibleCount = 0;
+
+        rows.forEach(row => {
+            const text = row.dataset.searchText || "";
+            const visible = text.includes(query);
+
+            row.style.display = visible ? "" : "none";
+
+            if (visible) {
+                visibleCount++;
+            }
+        });
+
+        const searchEmpty = document.getElementById("searchEmpty");
+
+        if (searchEmpty) {
+            searchEmpty.style.display =
+                rows.length > 0 && visibleCount === 0
+                    ? "block"
+                    : "none";
+        }
+
+        const emptyHistory = document.getElementById("emptyHistory");
+
+        if (emptyHistory && rows.length > 0) {
+            emptyHistory.style.display = "none";
+        }
+    }
+
+    saveButton.addEventListener("click", async () => {
+        saveButton.disabled = true;
+        saveButton.textContent = "Saving...";
+
+        try {
+            const result = await postJSON("/api/history/save");
+
+            showStatus(result.message || "Text saved successfully.");
+
+            window.setTimeout(() => {
+                window.location.reload();
+            }, 500);
+
+        } catch (error) {
+            showStatus(error.message, "error");
+            saveButton.disabled = false;
+            saveButton.textContent = "+ Save Current Text";
+        }
+    });
+
+    if (clearButton) {
+        clearButton.addEventListener("click", async () => {
+            const confirmed = window.confirm(
+                "Are you sure you want to delete all saved recognition history?"
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            clearButton.disabled = true;
+
+            try {
+                await postJSON("/api/history/clear");
+
+                showStatus("All history records have been deleted.");
+
+                window.setTimeout(() => {
+                    window.location.reload();
+                }, 400);
+
+            } catch (error) {
+                showStatus(error.message, "error");
+                clearButton.disabled = false;
+            }
+        });
+    }
+
+    if (tableBody) {
+        tableBody.addEventListener("click", async event => {
+            const button = event.target.closest("[data-delete-id]");
+
+            if (!button) {
+                return;
+            }
+
+            const recordId = button.dataset.deleteId;
+
+            const confirmed = window.confirm(
+                "Delete this recognition record?"
+            );
+
+            if (!confirmed) {
+                return;
+            }
+
+            button.disabled = true;
+            button.textContent = "Deleting...";
+
+            try {
+                await postJSON(`/api/history/${recordId}/delete`);
+
+                const row = button.closest("tr");
+
+                if (row) {
+                    row.remove();
+                }
+
+                showStatus("History record deleted.");
+
+                updateEmptyState();
+
+            } catch (error) {
+                showStatus(error.message, "error");
+                button.disabled = false;
+                button.textContent = "Delete";
+            }
+        });
+    }
+
+    searchInput.addEventListener("input", filterHistory);
+
+    updateEmptyState();
+})();
+</script>
+
+{% endblock %}

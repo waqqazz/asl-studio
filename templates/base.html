@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}ASL Studio{% endblock %}</title>
+
+  <!-- Apply the saved theme before the page is painted. -->
+  <script>
+    (function () {
+      try {
+        const savedTheme = localStorage.getItem("aslStudioTheme");
+        document.documentElement.setAttribute(
+          "data-theme",
+          savedTheme === "light" ? "light" : "dark"
+        );
+      } catch (error) {
+        document.documentElement.setAttribute("data-theme", "dark");
+      }
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">Aa</span>
+        <div>
+          <strong>ASL Studio</strong>
+          <span>Landmark MLP</span>
+        </div>
+      </div>
+
+      <nav aria-label="Main navigation">
+        {% for key, label, href in nav %}
+        <a class="nav-link {% if active == key %}is-active{% endif %}" href="{{ href }}">
+          <span class="nav-icon">{{ loop.index }}</span>
+          {{ label }}
+        </a>
+        {% endfor %}
+      </nav>
+
+      <div class="sidebar-foot">
+        <span class="pill">A–Z · 42 features</span>
+        <span class="muted">TensorFlow + MediaPipe</span>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1>{% block heading %}{% endblock %}</h1>
+          <p class="lede">{% block lede %}{% endblock %}</p>
+        </div>
+
+        <div class="topbar-tools">
+          {% block actions %}{% endblock %}
+          <button
+            type="button"
+            id="globalThemeToggle"
+            class="global-theme-toggle"
+            aria-label="Switch to light mode"
+            title="Switch theme">
+            ☀ Light mode
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

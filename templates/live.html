@@ -1,0 +1,574 @@
+{% extends "base.html" %}
+
+{% block title %}Live Recognition | ASL Studio{% endblock %}
+{% block heading %}Live Recognition{% endblock %}
+{% block lede %}Recognise ASL alphabet handshapes, build text, and use speech output.{% endblock %}
+
+{% block actions %}
+<span class="live-status-pill" id="topCameraStatus"><span class="status-dot"></span> Camera starting</span>
+{% endblock %}
+
+{% block content %}
+<style>
+.live-page{display:flex;flex-direction:column;gap:22px;max-width:1500px;margin:0 auto}
+.live-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);gap:20px;align-items:start}
+.live-panel{min-width:0;border:1px solid var(--theme-border,#e0e5ef);border-radius:18px;background:var(--theme-surface,#fff);color:var(--theme-text,#202536);box-shadow:var(--theme-shadow,0 8px 24px rgba(20,30,50,.04));overflow:hidden}
+.live-panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 22px;border-bottom:1px solid var(--theme-border,#e0e5ef)}
+.live-panel-head h2{margin:0;color:var(--theme-text,#202536);font-size:17px}
+.live-panel-head p{margin:5px 0 0;color:var(--theme-text-soft,#596478);font-size:12px;line-height:1.6}
+.live-panel-body{padding:21px}
+.live-status-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 11px;border:1px solid var(--theme-border,#e0e5ef);border-radius:999px;color:var(--theme-text-soft,#596478);font-size:12px;font-weight:650;white-space:nowrap}
+.status-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#f0b74e}
+.live-status-pill.is-on .status-dot{background:#22c58b}
+.live-status-pill.is-off .status-dot{background:#8b95a7}
+.live-status-pill.is-error .status-dot{background:#e45a67}
+.camera-stage{position:relative;display:flex;align-items:center;justify-content:center;min-height:280px;aspect-ratio:4/3;overflow:hidden;border-radius:14px;background:#0b1120;border:1px solid rgba(255,255,255,.08)}
+.camera-stage img{display:block;width:100%;height:100%;max-height:580px;object-fit:contain;background:#0b1120}
+.camera-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;color:#dce5f8;background:radial-gradient(circle at 50% 30%,#243654,#0b1120 70%)}
+.camera-placeholder[hidden]{display:none!important}
+.camera-placeholder-icon{display:flex;align-items:center;justify-content:center;width:62px;height:62px;border:1px solid rgba(255,255,255,.18);border-radius:18px;background:rgba(255,255,255,.07);font-size:27px}
+.camera-placeholder strong{color:#fff;font-size:16px}
+.camera-placeholder p{max-width:350px;margin:0;color:#b9c5da;font-size:13px;line-height:1.8}
+.camera-controls{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-top:16px}
+.camera-help{color:var(--theme-text-soft,#596478);font-size:12px;line-height:1.7}
+.live-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 15px;border:1px solid var(--theme-border,#d8deea);border-radius:10px;background:var(--theme-surface-alt,#f5f7fb);color:var(--theme-text,#202536);font:inherit;font-size:13px;font-weight:650;cursor:pointer;transition:background .18s ease,transform .18s ease}
+.live-btn:hover{transform:translateY(-1px)}
+.live-btn:disabled{opacity:.6;cursor:wait;transform:none}
+.live-btn.primary{background:#526fe5;border-color:#526fe5;color:#fff}
+.live-btn.primary:hover{background:#405bd0}
+.live-btn.danger{background:#fff0f1;border-color:#ffd1d5;color:#af2838}
+.live-btn.danger:hover{background:#ffe2e5}
+.live-btn.small{padding:8px 11px;font-size:12px}
+.camera-settings-note{margin-top:12px;color:var(--theme-text-soft,#596478);font-size:11px;line-height:1.7}
+.target-chip{display:none;align-items:center;gap:7px;padding:7px 10px;border:1px solid #cbd8ff;border-radius:9px;background:#edf2ff;color:#334c9e;font-size:12px;font-weight:700}
+.target-chip.visible{display:inline-flex}
+.prediction-main{display:flex;align-items:center;gap:18px;margin-bottom:21px}
+.prediction-letter{display:flex;align-items:center;justify-content:center;width:82px;height:82px;flex-shrink:0;border-radius:21px;background:#202536;color:#fff;font-size:46px;font-weight:750}
+.prediction-info{min-width:0;flex:1}
+.prediction-info .eyebrow{display:block;margin-bottom:7px;color:var(--theme-text-soft,#596478);font-size:11px;font-weight:750;letter-spacing:1px;text-transform:uppercase}
+.prediction-info h3{margin:0 0 7px;color:var(--theme-text,#202536);font-size:17px}
+.prediction-info p{margin:0;color:var(--theme-text-soft,#596478);font-size:12px;line-height:1.7}
+.confidence-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;color:var(--theme-text-soft,#596478);font-size:12px}
+.confidence-row strong{color:var(--theme-text,#202536);font-size:13px}
+.confidence-track{height:8px;overflow:hidden;border-radius:99px;background:var(--theme-surface-alt,#e9edf5)}
+.confidence-fill{width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#526fe5,#69b6ff);transition:width .2s ease}
+.live-divider{height:1px;margin:22px 0;background:var(--theme-border,#e0e5ef)}
+.recognized-label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:11px}
+.recognized-label h3{margin:0;color:var(--theme-text,#202536);font-size:15px}
+.recognized-text{display:block;min-height:82px;padding:15px;border:1px solid var(--theme-border,#dfe4ed);border-radius:12px;background:var(--theme-input,#fff);color:var(--theme-text,#202536);font-family:'IBM Plex Mono',monospace;font-size:18px;line-height:1.75;overflow-wrap:anywhere;white-space:pre-wrap}
+.text-placeholder{color:var(--theme-text-soft,#8b95a7);opacity:.8}
+.text-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.live-notice{display:none;padding:11px 13px;margin-top:13px;border-radius:10px;background:var(--theme-surface-alt,#f5f7fb);color:var(--theme-text-soft,#596478);font-size:12px;line-height:1.7}
+.live-notice.show{display:block}
+.live-notice.error{background:#fff0f0;color:#a32323}
+.suggestion-section{margin-top:19px}
+.word-suggestions-inline{margin-top:16px;padding:15px;border:1px solid var(--theme-border,#e0e5ef);border-radius:13px;background:var(--theme-surface-alt,#f5f7fb)}
+.word-suggestions-inline .suggestion-header{margin-bottom:10px}
+.word-suggestions-inline .suggestion-header h3{color:var(--theme-text,#202536);font-size:13px}
+.word-suggestions-inline .suggestion-header span{color:var(--theme-text-soft,#596478);font-size:11px}
+.suggestion-section:first-child{margin-top:0}
+.suggestion-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.suggestion-header h3{margin:0;color:var(--theme-text,#202536);font-size:14px}
+.suggestion-header span{color:var(--theme-text-soft,#596478);font-size:11px}
+.suggestion-chips{display:flex;flex-wrap:wrap;gap:8px}
+.suggestion-chip{padding:8px 11px;border:1px solid var(--theme-border,#dfe4ed);border-radius:9px;background:var(--theme-surface-alt,#f5f7fb);color:var(--theme-text,#202536);font:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s ease,border-color .15s ease}
+.suggestion-chip:hover{border-color:#8299f9;background:#edf2ff;color:#334c9e}
+.suggestion-empty{color:var(--theme-text-soft,#7c8798);font-size:12px;line-height:1.7}
+.system-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.system-item{padding:15px 17px;border:1px solid var(--theme-border,#e0e5ef);border-radius:13px;background:var(--theme-surface,#fff)}
+.system-item span{display:block;margin-bottom:7px;color:var(--theme-text-soft,#596478);font-size:11px}
+.system-item strong{color:var(--theme-text,#202536);font-size:13px}
+@media(max-width:1050px){.live-grid{grid-template-columns:1fr}.camera-stage{max-height:520px}.system-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.live-panel-head,.live-panel-body{padding:16px}.camera-stage{min-height:220px}.camera-controls{align-items:stretch;flex-direction:column}.camera-controls .live-btn{width:100%}.system-strip{grid-template-columns:1fr}.prediction-main{gap:13px}.prediction-letter{width:68px;height:68px;font-size:39px}.recognized-text{font-size:16px}.live-panel-head{align-items:flex-start;flex-direction:column}}
+</style>
+
+<div class="live-page">
+
+    <section class="live-grid">
+
+        <!-- Camera panel -->
+        <article class="live-panel">
+            <div class="live-panel-head">
+                <div>
+                    <h2>Camera preview</h2>
+                    <p>Keep one hand visible, well-lit, and inside the frame.</p>
+                </div>
+                <span class="live-status-pill" id="cameraStatusBadge">
+                    <span class="status-dot"></span>
+                    Starting
+                </span>
+            </div>
+
+            <div class="live-panel-body">
+                <div class="camera-stage">
+                    <img id="cameraFeed" alt="Live webcam feed for ASL recognition" style="display:none">
+                    <div class="camera-placeholder" id="cameraPlaceholder">
+                        <div class="camera-placeholder-icon" aria-hidden="true">◎</div>
+                        <strong id="cameraPlaceholderTitle">Starting camera…</strong>
+                        <p id="cameraPlaceholderText">Please wait while ASL Studio connects to your webcam.</p>
+                    </div>
+                </div>
+
+                <div class="camera-controls">
+                    <button type="button" class="live-btn danger" id="cameraToggle" disabled>
+                        Turn Camera Off
+                    </button>
+                    <span class="camera-help" id="cameraHelp">Camera starts when Live Recognition opens.</span>
+                </div>
+
+                <div class="camera-settings-note">
+                    When you navigate to another page, ASL Studio stops the camera and releases the device. Your composed text is kept until you clear it or restart the application.
+                </div>
+            </div>
+        </article>
+
+        <!-- Prediction panel -->
+        <article class="live-panel">
+            <div class="live-panel-head">
+                <div>
+                    <h2>Current prediction</h2>
+                    <p>Model output from the latest camera frame.</p>
+                </div>
+                <span class="target-chip" id="practiceTargetChip"></span>
+            </div>
+
+            <div class="live-panel-body">
+                <div class="prediction-main">
+                    <div class="prediction-letter" id="currentLetter">—</div>
+                    <div class="prediction-info">
+                        <span class="eyebrow">Detected sign</span>
+                        <h3 id="predictionLabel">Waiting for camera</h3>
+                        <p id="handStatus">Turn the camera on and show a handshape.</p>
+                    </div>
+                </div>
+
+                <div class="confidence-row">
+                    <span>Prediction confidence</span>
+                    <strong id="confidenceText">0%</strong>
+                </div>
+                <div class="confidence-track" aria-label="Prediction confidence">
+                    <div class="confidence-fill" id="confidenceFill"></div>
+                </div>
+
+                <div class="live-divider"></div>
+
+                <div class="recognized-label">
+                    <h3>Recognized text</h3>
+                    <span class="live-status-pill" id="textStatusBadge">Ready</span>
+                </div>
+
+                <div class="recognized-text" id="recognizedText" aria-live="polite"><span class="text-placeholder">Your recognized letters will appear here.</span></div>
+
+                <!-- Word suggestions now sit directly beneath recognized text -->
+                <div class="word-suggestions-inline">
+                    <div class="suggestion-header">
+                        <h3>Suggested words</h3>
+                        <span>Tap a word to complete it</span>
+                    </div>
+                    <div class="suggestion-chips" id="wordSuggestions"><span class="suggestion-empty">Start forming a word to see suggestions.</span></div>
+                </div>
+
+                <div class="text-controls">
+                    <button type="button" class="live-btn primary" id="speakButton">▶ Speak</button>
+                    <button type="button" class="live-btn" id="spaceButton">Space</button>
+                    <button type="button" class="live-btn" id="backspaceButton">⌫ Backspace</button>
+                    <button type="button" class="live-btn" id="clearButton">Clear</button>
+                </div>
+
+                <div class="live-notice" id="liveNotice" role="status" aria-live="polite"></div>
+            </div>
+        </article>
+
+    </section>
+
+    <!-- Additional suggestions -->
+    <section class="live-panel">
+        <div class="live-panel-head">
+            <div>
+                <h2>More suggestions</h2>
+                <p>Optional hints to help continue or complete your message.</p>
+            </div>
+        </div>
+
+        <div class="live-panel-body">
+            <div class="suggestion-section">
+                <div class="suggestion-header">
+                    <h3>Possible next letters</h3>
+                    <span>Based on the current word prefix</span>
+                </div>
+                <div class="suggestion-chips" id="nextLetterSuggestions"><span class="suggestion-empty">Suggestions appear as you compose text.</span></div>
+            </div>
+
+            <div class="live-divider"></div>
+
+            <div class="suggestion-section">
+                <div class="suggestion-header">
+                    <h3>Sentence suggestions</h3>
+                    <span>Optional phrase completions</span>
+                </div>
+                <div class="suggestion-chips" id="sentenceSuggestions"><span class="suggestion-empty">Build a phrase to see sentence suggestions.</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- System information -->
+    <section class="system-strip">
+        <div class="system-item">
+            <span>Recognition pipeline</span>
+            <strong>MediaPipe + TensorFlow</strong>
+        </div>
+        <div class="system-item">
+            <span>Hand representation</span>
+            <strong>21 landmarks / 42 features</strong>
+        </div>
+        <div class="system-item">
+            <span>Camera lifecycle</span>
+            <strong id="cameraLifecycleText">Camera starting</strong>
+        </div>
+    </section>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(() => {
+    "use strict";
+
+    const cameraFeed = document.getElementById("cameraFeed");
+    const cameraToggle = document.getElementById("cameraToggle");
+    const cameraPlaceholder = document.getElementById("cameraPlaceholder");
+    const cameraPlaceholderTitle = document.getElementById("cameraPlaceholderTitle");
+    const cameraPlaceholderText = document.getElementById("cameraPlaceholderText");
+    const cameraStatusBadge = document.getElementById("cameraStatusBadge");
+    const topCameraStatus = document.getElementById("topCameraStatus");
+    const cameraHelp = document.getElementById("cameraHelp");
+    const cameraLifecycleText = document.getElementById("cameraLifecycleText");
+    const liveNotice = document.getElementById("liveNotice");
+
+    const currentLetter = document.getElementById("currentLetter");
+    const predictionLabel = document.getElementById("predictionLabel");
+    const handStatus = document.getElementById("handStatus");
+    const confidenceText = document.getElementById("confidenceText");
+    const confidenceFill = document.getElementById("confidenceFill");
+    const recognizedText = document.getElementById("recognizedText");
+    const textStatusBadge = document.getElementById("textStatusBadge");
+
+    const wordSuggestions = document.getElementById("wordSuggestions");
+    const nextLetterSuggestions = document.getElementById("nextLetterSuggestions");
+    const sentenceSuggestions = document.getElementById("sentenceSuggestions");
+
+    const practiceTargetChip = document.getElementById("practiceTargetChip");
+    const queryTarget = new URLSearchParams(window.location.search).get("target");
+    const practiceTarget = queryTarget && /^[A-Z]$/i.test(queryTarget)
+        ? queryTarget.toUpperCase()
+        : null;
+
+    let cameraEnabled = false;
+    let cameraBusy = false;
+    let currentSentence = "";
+    let pollTimer = null;
+
+    if (practiceTarget) {
+        practiceTargetChip.textContent = `Practice target: ${practiceTarget}`;
+        practiceTargetChip.classList.add("visible");
+    }
+
+    function setCameraStatus(state, text) {
+        const classes = ["live-status-pill"];
+        if (state === "on") classes.push("is-on");
+        if (state === "off") classes.push("is-off");
+        if (state === "error") classes.push("is-error");
+
+        [cameraStatusBadge, topCameraStatus].forEach(badge => {
+            badge.className = classes.join(" ");
+            const dot = badge.querySelector(".status-dot");
+            badge.replaceChildren(dot || document.createElement("span"), document.createTextNode(text));
+            const first = badge.querySelector(".status-dot");
+            if (first) first.className = "status-dot";
+        });
+
+        cameraLifecycleText.textContent = text;
+    }
+
+    function showNotice(message, type = "info") {
+        liveNotice.textContent = message;
+        liveNotice.className = "live-notice show";
+        if (type === "error") liveNotice.classList.add("error");
+    }
+
+    function hideNotice() {
+        liveNotice.textContent = "";
+        liveNotice.className = "live-notice";
+    }
+
+    function showCameraPlaceholder(title, text) {
+        cameraPlaceholderTitle.textContent = title;
+        cameraPlaceholderText.textContent = text;
+        cameraPlaceholder.hidden = false;
+    }
+
+    async function postJSON(url, data = {}) {
+        const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(data)
+        });
+
+        let result = {};
+        try { result = await response.json(); } catch (_) { /* keep default */ }
+
+        if (!response.ok || result.success === false) {
+            throw new Error(result.error || "The request could not be completed.");
+        }
+
+        return result;
+    }
+
+    async function startCamera() {
+        if (cameraBusy || cameraEnabled) return;
+
+        cameraBusy = true;
+        cameraToggle.disabled = true;
+        cameraToggle.textContent = "Connecting…";
+        setCameraStatus("starting", "Camera starting");
+        showCameraPlaceholder("Connecting to your camera…", "Please wait while ASL Studio opens the selected webcam.");
+        hideNotice();
+
+        try {
+            await postJSON("/api/camera/start");
+            cameraEnabled = true;
+
+            // A unique URL forces the browser to create a fresh MJPEG stream.
+            cameraFeed.src = `/video_feed?session=${Date.now()}`;
+            cameraFeed.style.display = "block";
+            cameraPlaceholder.hidden = true;
+
+            cameraToggle.textContent = "Turn Camera Off";
+            cameraToggle.classList.remove("primary");
+            cameraToggle.classList.add("danger");
+            cameraHelp.textContent = "Camera is on. Turning it off releases the webcam.";
+            setCameraStatus("on", "Camera on");
+        } catch (error) {
+            cameraEnabled = false;
+            cameraFeed.removeAttribute("src");
+            cameraFeed.style.display = "none";
+            showCameraPlaceholder("Camera unavailable", error.message);
+            cameraToggle.textContent = "Try Camera Again";
+            cameraToggle.classList.remove("danger");
+            cameraToggle.classList.add("primary");
+            cameraHelp.textContent = "Check camera permissions or choose another camera in Settings.";
+            setCameraStatus("error", "Camera unavailable");
+            showNotice(error.message, "error");
+        } finally {
+            cameraBusy = false;
+            cameraToggle.disabled = false;
+        }
+    }
+
+    async function stopCamera({ silent = false } = {}) {
+        if (cameraBusy) return;
+
+        cameraBusy = true;
+        cameraToggle.disabled = true;
+        cameraEnabled = false;
+
+        // Removing the image source closes the browser's MJPEG connection.
+        cameraFeed.removeAttribute("src");
+        cameraFeed.style.display = "none";
+        showCameraPlaceholder("Camera is off", "Turn the camera back on whenever you're ready to practise.");
+        cameraToggle.textContent = "Turn Camera On";
+        cameraToggle.classList.remove("danger");
+        cameraToggle.classList.add("primary");
+        cameraHelp.textContent = "The webcam is not being used while the camera is off.";
+        setCameraStatus("off", "Camera off");
+
+        try {
+            await postJSON("/api/camera/stop");
+            if (!silent) showNotice("Camera turned off. Your recognized text is still available.");
+        } catch (error) {
+            if (!silent) showNotice("The browser stopped the video preview, but the server did not confirm camera release: " + error.message, "error");
+        } finally {
+            cameraBusy = false;
+            cameraToggle.disabled = false;
+        }
+    }
+
+    cameraToggle.addEventListener("click", () => {
+        if (cameraEnabled) stopCamera();
+        else startCamera();
+    });
+
+    function renderText(text) {
+        currentSentence = text || "";
+        if (currentSentence.trim()) {
+            recognizedText.textContent = currentSentence;
+            textStatusBadge.textContent = `${currentSentence.length} characters`;
+        } else {
+            recognizedText.innerHTML = '<span class="text-placeholder">Your recognized letters will appear here.</span>';
+            textStatusBadge.textContent = "Ready";
+        }
+    }
+
+    function renderSuggestionButtons(container, items, callback, emptyText) {
+        container.replaceChildren();
+
+        if (!Array.isArray(items) || items.length === 0) {
+            const emptyMessage = document.createElement("span");
+            emptyMessage.className = "suggestion-empty";
+            emptyMessage.textContent = emptyText;
+            container.appendChild(emptyMessage);
+            return;
+        }
+
+        items.forEach(item => {
+            const value = String(item);
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "suggestion-chip";
+            button.textContent = value;
+            button.addEventListener("click", () => callback(value));
+            container.appendChild(button);
+        });
+    }
+
+    async function acceptWord(word) {
+        try {
+            const result = await postJSON("/api/use-word", { word });
+            renderText(result.sentence || "");
+            await refreshPrediction();
+        } catch (error) {
+            showNotice(error.message, "error");
+        }
+    }
+
+    async function acceptSentence(sentence) {
+        try {
+            const result = await postJSON("/api/use-sentence", { sentence });
+            renderText(result.sentence || "");
+            await refreshPrediction();
+        } catch (error) {
+            showNotice(error.message, "error");
+        }
+    }
+
+    async function refreshPrediction() {
+        try {
+            const response = await fetch(`/api/prediction?ts=${Date.now()}`, { cache: "no-store" });
+            if (!response.ok) return;
+            const data = await response.json();
+
+            const label = data.label || "No hand";
+            const confidence = Math.max(0, Math.min(1, Number(data.confidence) || 0));
+
+            currentLetter.textContent = /^[A-Z]$/.test(label) ? label : "—";
+            predictionLabel.textContent = label;
+            confidenceText.textContent = `${Math.round(confidence * 100)}%`;
+            confidenceFill.style.width = `${confidence * 100}%`;
+
+            if (!cameraEnabled) {
+                handStatus.textContent = "Camera is off. Turn it on to resume recognition.";
+            } else if (!data.detected) {
+                handStatus.textContent = "No hand detected. Place one hand clearly in the frame.";
+            } else if (label === "Unknown") {
+                handStatus.textContent = "Hand detected, but the prediction did not meet the confidence threshold.";
+            } else if (label === "No hand") {
+                handStatus.textContent = "Show a handshape to begin.";
+            } else {
+                handStatus.textContent = "Hand detected. Hold the sign steady while it is recognised.";
+            }
+
+            renderText(data.sentence || "");
+
+            renderSuggestionButtons(
+                wordSuggestions,
+                data.word_suggestions,
+                acceptWord,
+                "Start forming a word to see suggestions."
+            );
+
+            renderSuggestionButtons(
+                nextLetterSuggestions,
+                data.next_letter_suggestions,
+                async letter => {
+                    showNotice(`The next-letter suggestions are hints. Sign ${letter} to add it to your text.`);
+                },
+                "Suggestions appear as you compose text."
+            );
+
+            renderSuggestionButtons(
+                sentenceSuggestions,
+                data.sentence_suggestions,
+                acceptSentence,
+                "Build a phrase to see sentence suggestions."
+            );
+
+            if (practiceTarget && cameraEnabled && label === practiceTarget) {
+                showNotice(`Great! The current prediction matches your practice target, ${practiceTarget}.`);
+            }
+        } catch (_) {
+            // Keep the page usable while a poll fails temporarily.
+        }
+    }
+
+    async function callTextAction(url) {
+        try {
+            await postJSON(url, {});
+            await refreshPrediction();
+            hideNotice();
+        } catch (error) {
+            showNotice(error.message, "error");
+        }
+    }
+
+    document.getElementById("spaceButton").addEventListener("click", () => callTextAction("/api/space"));
+    document.getElementById("backspaceButton").addEventListener("click", () => callTextAction("/api/backspace"));
+    document.getElementById("clearButton").addEventListener("click", async () => {
+        await callTextAction("/api/clear");
+        renderText("");
+    });
+
+    document.getElementById("speakButton").addEventListener("click", () => {
+        const text = currentSentence.trim();
+        if (!text) {
+            showNotice("There is no text to speak yet.", "error");
+            return;
+        }
+        if (!("speechSynthesis" in window)) {
+            showNotice("Text-to-speech is not supported by this browser.", "error");
+            return;
+        }
+        window.speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.9;
+        window.speechSynthesis.speak(utterance);
+        showNotice("Speaking your recognized text.");
+    });
+
+    // Poll predictions while the Live page is open.
+    pollTimer = window.setInterval(refreshPrediction, 350);
+
+    // Opening Live Recognition automatically starts the camera.
+    startCamera();
+    refreshPrediction();
+
+    // If the page is restored from the browser back/forward cache, restart it.
+    window.addEventListener("pageshow", event => {
+        if (event.persisted) startCamera();
+    });
+
+    // Stop the actual server-side camera when leaving this page, including
+    // navigation via the sidebar, refresh, closing the tab, or leaving the app.
+    window.addEventListener("pagehide", () => {
+        if (pollTimer !== null) window.clearInterval(pollTimer);
+        try {
+            const payload = new Blob(["{}"], { type: "application/json" });
+            navigator.sendBeacon("/api/camera/stop", payload);
+        } catch (_) {
+            // The server-side before_request hook is a second safety net.
+        }
+    });
+})();
+</script>
+{% endblock %}

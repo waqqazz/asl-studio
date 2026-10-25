@@ -1,0 +1,1090 @@
+{% extends "base.html" %}
+
+{% block title %}How to Use | ASL Studio{% endblock %}
+
+{% block heading %}How to Use ASL Studio{% endblock %}
+
+{% block lede %}
+Everything you need to start recognising signs and communicating with text.
+{% endblock %}
+
+{% block actions %}
+<a href="{{ url_for('live') }}" class="btn btn-primary">
+    Start Recognition →
+</a>
+{% endblock %}
+
+{% block content %}
+
+<style>
+.guide-page {
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+/* Introduction */
+
+.guide-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 32px;
+    margin-bottom: 30px;
+    border-radius: 22px;
+    background: linear-gradient(125deg, #192943, #354f80);
+    color: #ffffff;
+}
+
+.guide-hero::after {
+    content: "?";
+    position: absolute;
+    right: 35px;
+    top: -55px;
+    font-size: 230px;
+    font-weight: 800;
+    line-height: 1;
+    color: rgba(255, 255, 255, 0.06);
+    pointer-events: none;
+}
+
+.guide-hero h2 {
+    position: relative;
+    z-index: 1;
+    margin: 0 0 12px;
+    color: #ffffff;
+    font-size: clamp(24px, 3vw, 31px);
+}
+
+.guide-hero p {
+    position: relative;
+    z-index: 1;
+    max-width: 650px;
+    margin: 0;
+    color: #e1e8f6;
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.guide-badges {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 23px;
+}
+
+.guide-badge {
+    padding: 9px 13px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+    font-size: 12px;
+}
+
+/* Section headings */
+
+.guide-section {
+    margin-bottom: 32px;
+}
+
+.guide-section-heading {
+    margin-bottom: 20px;
+}
+
+.guide-section-heading h2 {
+    margin: 0 0 8px;
+    color: var(--text, #202536);
+    font-size: 23px;
+}
+
+.guide-section-heading p {
+    margin: 0;
+    color: var(--text, #202536);
+    opacity: 0.72;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+/* Step cards */
+
+.guide-steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.guide-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 17px;
+    padding: 23px;
+    border: 1px solid var(--border, #e1e5ed);
+    border-radius: 17px;
+    background: var(--card, #ffffff);
+    color: var(--text, #202536);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.guide-step:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 24px rgba(35, 50, 90, 0.08);
+}
+
+.step-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 43px;
+    height: 43px;
+    border-radius: 13px;
+    background: #e9eeff;
+    color: #405bd0;
+    font-size: 17px;
+    font-weight: 750;
+}
+
+.step-content {
+    min-width: 0;
+}
+
+.step-content h3 {
+    margin: 2px 0 9px;
+    color: var(--text, #202536);
+    font-size: 16px;
+}
+
+.step-content p {
+    margin: 0;
+    color: var(--text, #202536);
+    opacity: 0.78;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.step-content ul {
+    padding-left: 19px;
+    margin: 12px 0 0;
+    color: var(--text, #202536);
+    opacity: 0.8;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.inline-code {
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: var(--surface, #f0f2f7);
+    font-size: 12px;
+    font-family: monospace;
+}
+
+/* Tip panels */
+
+.guide-tip {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 19px;
+    margin-top: 20px;
+    border: 1px solid #dce5ff;
+    border-radius: 15px;
+    background: #edf2ff;
+    color: #283d70;
+}
+
+.guide-tip-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: #dce5ff;
+    color: #3554ba;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.guide-tip h3 {
+    margin: 2px 0 6px;
+    color: #263c78;
+    font-size: 14px;
+}
+
+.guide-tip p {
+    margin: 0;
+    color: #3c4b71;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+/* Control reference */
+
+.control-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.control-card {
+    padding: 20px;
+    border: 1px solid var(--border, #e1e5ed);
+    border-radius: 15px;
+    background: var(--card, #ffffff);
+}
+
+.control-card h3 {
+    margin: 0 0 9px;
+    color: var(--text, #202536);
+    font-size: 15px;
+}
+
+.control-card p {
+    margin: 0;
+    color: var(--text, #202536);
+    opacity: 0.75;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.control-tag {
+    display: inline-block;
+    margin-bottom: 13px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: #edf1ff;
+    color: #405bd0;
+    font-size: 11px;
+    font-weight: 750;
+}
+
+/* Navigation cards */
+
+.guide-link-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.guide-link-card {
+    display: block;
+    padding: 22px;
+    border: 1px solid var(--border, #e1e5ed);
+    border-radius: 16px;
+    background: var(--card, #ffffff);
+    color: var(--text, #202536);
+    text-decoration: none;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.guide-link-card:hover {
+    transform: translateY(-3px);
+    border-color: #8299f9;
+}
+
+.guide-link-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 43px;
+    height: 43px;
+    margin-bottom: 15px;
+    border-radius: 12px;
+    background: var(--surface, #edf0f7);
+    color: #526fe5;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.guide-link-card h3 {
+    margin: 0 0 8px;
+    color: var(--text, #202536);
+    font-size: 16px;
+}
+
+.guide-link-card p {
+    margin: 0;
+    color: var(--text, #202536);
+    opacity: 0.74;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.guide-link-arrow {
+    display: inline-block;
+    margin-top: 16px;
+    color: #526fe5;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* Troubleshooting */
+
+.troubleshoot-list {
+    border: 1px solid var(--border, #e1e5ed);
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--card, #ffffff);
+}
+
+.troubleshoot-item {
+    padding: 20px 22px;
+    border-bottom: 1px solid var(--border, #e1e5ed);
+}
+
+.troubleshoot-item:last-child {
+    border-bottom: none;
+}
+
+.troubleshoot-item h3 {
+    margin: 0 0 8px;
+    color: var(--text, #202536);
+    font-size: 15px;
+}
+
+.troubleshoot-item p {
+    margin: 0;
+    color: var(--text, #202536);
+    opacity: 0.77;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+/* Footer CTA */
+
+.guide-cta {
+    padding: 27px;
+    border: 1px solid var(--border, #e1e5ed);
+    border-radius: 18px;
+    background: var(--card, #ffffff);
+    text-align: center;
+}
+
+.guide-cta h2 {
+    margin: 0 0 10px;
+    color: var(--text, #202536);
+    font-size: 23px;
+}
+
+.guide-cta p {
+    max-width: 520px;
+    margin: 0 auto 20px;
+    color: var(--text, #202536);
+    opacity: 0.75;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.guide-cta-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 20px;
+    border-radius: 11px;
+    background: #526fe5;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 650;
+    text-decoration: none;
+    transition: background 0.2s ease;
+}
+
+.guide-cta-link:hover {
+    background: #405bd0;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1000px) {
+    .guide-steps {
+        grid-template-columns: 1fr;
+    }
+
+    .control-grid,
+    .guide-link-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .guide-hero {
+        padding: 23px;
+    }
+
+    .guide-hero h2 {
+        font-size: 24px;
+    }
+
+    .guide-step {
+        padding: 18px;
+        gap: 13px;
+    }
+
+    .control-grid,
+    .guide-link-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .guide-cta {
+        padding: 23px 18px;
+    }
+}/* ==========================================
+   HOW TO USE — TEXT CONTRAST FIX
+   ========================================== */
+
+/* Step cards */
+.guide-step {
+    background: #ffffff !important;
+    color: #202536 !important;
+    border-color: #dfe4ed !important;
+}
+
+.step-content h3 {
+    color: #202536 !important;
+    opacity: 1 !important;
+}
+
+.step-content p,
+.step-content ul,
+.step-content li {
+    color: #465166 !important;
+    opacity: 1 !important;
+}
+
+/* Section headings */
+.guide-section-heading h2 {
+    color: #202536 !important;
+    opacity: 1 !important;
+}
+
+.guide-section-heading p {
+    color: #596478 !important;
+    opacity: 1 !important;
+}
+
+/* Control cards */
+.control-card {
+    background: #ffffff !important;
+    color: #202536 !important;
+}
+
+.control-card h3 {
+    color: #202536 !important;
+    opacity: 1 !important;
+}
+
+.control-card p {
+    color: #465166 !important;
+    opacity: 1 !important;
+}
+
+/* Navigation cards */
+.guide-link-card {
+    background: #ffffff !important;
+    color: #202536 !important;
+}
+
+.guide-link-card h3 {
+    color: #202536 !important;
+    opacity: 1 !important;
+}
+
+.guide-link-card p {
+    color: #465166 !important;
+    opacity: 1 !important;
+}
+
+/* Troubleshooting cards */
+.troubleshoot-list {
+    background: #ffffff !important;
+}
+
+.troubleshoot-item h3 {
+    color: #202536 !important;
+    opacity: 1 !important;
+}
+
+.troubleshoot-item p {
+    color: #465166 !important;
+    opacity: 1 !important;
+}
+
+/* Final call-to-action card */
+.guide-cta {
+    background: #ffffff !important;
+}
+
+.guide-cta h2 {
+    color: #202536 !important;
+    opacity: 1 !important;
+}
+
+.guide-cta p {
+    color: #465166 !important;
+    opacity: 1 !important;
+}
+
+/* Step numbers */
+.step-number {
+    background: #e9eeff !important;
+    color: #354fc2 !important;
+}
+
+/* Inline code */
+.inline-code {
+    background: #eef1f7 !important;
+    color: #202536 !important;
+}
+/* FINAL FIX: Section headings on the dark background */
+
+
+html body .app-shell .main .content .guide-page .guide-section-heading p {
+    color: #cbd5e1 !important;
+    -webkit-text-fill-color: #cbd5e1 !important;
+    opacity: 1 !important;
+}
+
+/* Keep text inside white cards dark */
+
+html body .app-shell .main .content .guide-page .step-content h3 {
+    color: #202536 !important;
+    -webkit-text-fill-color: #202536 !important;
+}
+
+html body .app-shell .main .content .guide-page .step-content p,
+html body .app-shell .main .content .guide-page .step-content li {
+    color: #465166 !important;
+    -webkit-text-fill-color: #465166 !important;
+    opacity: 1 !important;
+}
+/* FIX: How to Use headings in LIGHT mode */
+
+html[data-theme="light"] body .app-shell .main .content .guide-page .guide-section-heading h2 {
+    color: #202536 !important;
+    -webkit-text-fill-color: #202536 !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="light"] body .app-shell .main .content .guide-page .guide-section-heading p {
+    color: #596478 !important;
+    -webkit-text-fill-color: #596478 !important;
+    opacity: 1 !important;
+}
+
+/* Keep section headings bright in DARK mode */
+
+html[data-theme="dark"] body .app-shell .main .content .guide-page .guide-section-heading h2 {
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="dark"] body .app-shell .main .content .guide-page .guide-section-heading p {
+    color: #cbd5e1 !important;
+    -webkit-text-fill-color: #cbd5e1 !important;
+    opacity: 1 !important;
+}
+</style>
+
+<div class="guide-page">
+
+    <!-- Introduction -->
+
+    <section class="guide-hero">
+
+        <h2>Your guide to ASL Studio</h2>
+
+        <p>
+            Follow these steps to learn the American Sign Language alphabet,
+            recognise handshapes using your webcam, build text, and save
+            your practice sessions.
+        </p>
+
+        <div class="guide-badges">
+            <span class="guide-badge">Beginner friendly</span>
+            <span class="guide-badge">Webcam recognition</span>
+            <span class="guide-badge">Step-by-step instructions</span>
+        </div>
+
+    </section>
+
+    <!-- Getting started -->
+
+    <section class="guide-section">
+
+        <div class="guide-section-heading">
+            <h2>Getting started</h2>
+            <p>Follow these steps for your first recognition session.</p>
+        </div>
+
+        <div class="guide-steps">
+
+            <article class="guide-step">
+
+                <div class="step-number">01</div>
+
+                <div class="step-content">
+                    <h3>Open Live Recognition</h3>
+
+                    <p>
+                        Select <strong>Live Recognition</strong> from the
+                        sidebar. The application will display the webcam
+                        feed and the recognition controls.
+                    </p>
+                </div>
+
+            </article>
+
+            <article class="guide-step">
+
+                <div class="step-number">02</div>
+
+                <div class="step-content">
+                    <h3>Allow camera access</h3>
+
+                    <p>
+                        If your browser asks for permission, allow camera
+                        access. Make sure the correct webcam is connected
+                        and is not being used exclusively by another
+                        application.
+                    </p>
+                </div>
+
+            </article>
+
+            <article class="guide-step">
+
+                <div class="step-number">03</div>
+
+                <div class="step-content">
+                    <h3>Position your hand</h3>
+
+                    <p>
+                        Keep your hand in front of the camera, with your
+                        fingers clearly visible. Use good lighting and,
+                        where possible, a plain background.
+                    </p>
+
+                    <ul>
+                        <li>Keep your hand within the camera frame.</li>
+                        <li>Avoid covering your fingers.</li>
+                        <li>Start with one clearly formed handshape.</li>
+                    </ul>
+
+                </div>
+
+            </article>
+
+            <article class="guide-step">
+
+                <div class="step-number">04</div>
+
+                <div class="step-content">
+                    <h3>Hold the handshape</h3>
+
+                    <p>
+                        Form an alphabet sign and hold it steadily for a
+                        moment. Once the application accepts the stable
+                        prediction, the corresponding letter is added
+                        to your recognized text.
+                    </p>
+
+                </div>
+
+            </article>
+
+        </div>
+
+        <div class="guide-tip">
+
+            <div class="guide-tip-icon">i</div>
+
+            <div>
+                <h3>Getting better predictions</h3>
+
+                <p>
+                    Try to keep the same lighting, hand position, and
+                    distance from the webcam while practising. If a letter
+                    is incorrect, adjust your handshape and try again.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Text controls -->
+
+    <section class="guide-section">
+
+        <div class="guide-section-heading">
+            <h2>Working with recognized text</h2>
+            <p>Use the available controls to edit and communicate your text.</p>
+        </div>
+
+        <div class="control-grid">
+
+            <article class="control-card">
+                <span class="control-tag">TEXT INPUT</span>
+
+                <h3>Recognized text</h3>
+
+                <p>
+                    Letters accepted by the system are combined into
+                    a text string. Review the text as you continue
+                    signing.
+                </p>
+            </article>
+
+            <article class="control-card">
+                <span class="control-tag">SPACE</span>
+
+                <h3>Separate words</h3>
+
+                <p>
+                    Press Space when you finish a word and want to
+                    begin another one.
+                </p>
+            </article>
+
+            <article class="control-card">
+                <span class="control-tag">BACKSPACE</span>
+
+                <h3>Correct mistakes</h3>
+
+                <p>
+                    Remove the last character from the recognized
+                    text when you need to correct a letter.
+                </p>
+            </article>
+
+            <article class="control-card">
+                <span class="control-tag">CLEAR</span>
+
+                <h3>Start fresh</h3>
+
+                <p>
+                    Clear the current text when you want to begin
+                    composing a new message. Save any text you need
+                    before clearing it.
+                </p>
+            </article>
+
+            <article class="control-card">
+                <span class="control-tag">SPEAK</span>
+
+                <h3>Listen to your text</h3>
+
+                <p>
+                    Use the Speak button to read the composed text
+                    aloud using your browser's speech capabilities.
+                </p>
+            </article>
+
+            <article class="control-card">
+                <span class="control-tag">SUGGESTIONS</span>
+
+                <h3>Complete your words</h3>
+
+                <p>
+                    Choose from the available word or sentence
+                    suggestions to help complete your message.
+                </p>
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- Learn ASL -->
+
+    <section class="guide-section">
+
+        <div class="guide-section-heading">
+            <h2>Learn the alphabet</h2>
+
+            <p>
+                Use the learning section to explore individual letters
+                before practising them with the webcam.
+            </p>
+        </div>
+
+        <div class="guide-steps">
+
+            <article class="guide-step">
+
+                <div class="step-number">01</div>
+
+                <div class="step-content">
+                    <h3>Choose a letter</h3>
+
+                    <p>
+                        Open Learn ASL and select a letter from the alphabet
+                        grid. Review its handshape reference and practice
+                        guidance.
+                    </p>
+                </div>
+
+            </article>
+
+            <article class="guide-step">
+
+                <div class="step-number">02</div>
+
+                <div class="step-content">
+                    <h3>Practise the sign</h3>
+
+                    <p>
+                        Select <strong>Practise this sign</strong> to open
+                        Live Recognition. Form the selected handshape and
+                        check which letter the application detects.
+                    </p>
+                </div>
+
+            </article>
+
+        </div>
+
+        <div class="guide-tip">
+
+            <div class="guide-tip-icon">↗</div>
+
+            <div>
+                <h3>Letters J and Z</h3>
+
+                <p>
+                    These letters involve movement. Watch the arrows in
+                    their reference illustrations and practise tracing
+                    the movement clearly. A single handshape image
+                    cannot demonstrate the complete sign.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- History -->
+
+    <section class="guide-section">
+
+        <div class="guide-section-heading">
+            <h2>Save and review your practice</h2>
+
+            <p>
+                Keep the text you want to revisit in your recognition history.
+            </p>
+        </div>
+
+        <div class="guide-steps">
+
+            <article class="guide-step">
+
+                <div class="step-number">01</div>
+
+                <div class="step-content">
+                    <h3>Save your text</h3>
+
+                    <p>
+                        Complete your message in Live Recognition, open
+                        History, and select <strong>Save Current Text</strong>.
+                        Your text will be stored locally in the application's
+                        history database.
+                    </p>
+                </div>
+
+            </article>
+
+            <article class="guide-step">
+
+                <div class="step-number">02</div>
+
+                <div class="step-content">
+                    <h3>Find or delete a record</h3>
+
+                    <p>
+                        Search saved text in the History page, delete an
+                        individual record, or clear all records after
+                        confirming the action.
+                    </p>
+                </div>
+
+            </article>
+
+        </div>
+
+        <div class="guide-tip">
+
+            <div class="guide-tip-icon">!</div>
+
+            <div>
+                <h3>Remember to save</h3>
+
+                <p>
+                    Text is not automatically saved when you leave the
+                    recognition page or clear the current message.
+                    Save anything you want to keep before clearing it.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Quick navigation -->
+
+    <section class="guide-section">
+
+        <div class="guide-section-heading">
+            <h2>Quick navigation</h2>
+
+            <p>
+                Jump directly to the feature you need.
+            </p>
+        </div>
+
+        <div class="guide-link-grid">
+
+            <a href="{{ url_for('live') }}" class="guide-link-card">
+
+                <div class="guide-link-icon">◎</div>
+
+                <h3>Live Recognition</h3>
+
+                <p>
+                    Use your webcam to practise signs and build text.
+                </p>
+
+                <span class="guide-link-arrow">
+                    Open recognition →
+                </span>
+
+            </a>
+
+            <a href="{{ url_for('learn') }}" class="guide-link-card">
+
+                <div class="guide-link-icon">Aa</div>
+
+                <h3>Learn ASL</h3>
+
+                <p>
+                    Explore alphabet handshapes and video lessons.
+                </p>
+
+                <span class="guide-link-arrow">
+                    Start learning →
+                </span>
+
+            </a>
+
+            <a href="{{ url_for('history') }}" class="guide-link-card">
+
+                <div class="guide-link-icon">◷</div>
+
+                <h3>History</h3>
+
+                <p>
+                    Find previous messages and manage saved records.
+                </p>
+
+                <span class="guide-link-arrow">
+                    View history →
+                </span>
+
+            </a>
+
+        </div>
+
+    </section>
+
+    <!-- Troubleshooting -->
+
+    <section class="guide-section">
+
+        <div class="guide-section-heading">
+            <h2>Common questions</h2>
+
+            <p>
+                A few quick checks if something isn't working as expected.
+            </p>
+        </div>
+
+        <div class="troubleshoot-list">
+
+            <article class="troubleshoot-item">
+
+                <h3>The webcam isn't displaying video.</h3>
+
+                <p>
+                    Check that your webcam is connected, Windows camera
+                    permissions are enabled, and your browser or another
+                    application hasn't blocked access to the device.
+                </p>
+
+            </article>
+
+            <article class="troubleshoot-item">
+
+                <h3>The wrong letter appears.</h3>
+
+                <p>
+                    Make sure your complete hand is visible and that you
+                    have formed the intended handshape clearly. Improve
+                    lighting and hold the sign steadily before trying again.
+                </p>
+
+            </article>
+
+            <article class="troubleshoot-item">
+
+                <h3>Word suggestions don't match what I intended.</h3>
+
+                <p>
+                    Suggestions are based on the text entered so far and
+                    the application's available vocabulary. Select the
+                    closest suggestion or continue entering letters.
+                </p>
+
+            </article>
+
+            <article class="troubleshoot-item">
+
+                <h3>The video lesson doesn't play.</h3>
+
+                <p>
+                    Check your internet connection. If the embedded
+                    YouTube player is unavailable, open the lesson directly
+                    from the Learn ASL page using its YouTube link.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+    <!-- Final call to action -->
+
+    <section class="guide-cta">
+
+        <h2>Ready to get started?</h2>
+
+        <p>
+            Open Live Recognition, position your hand in front of the camera,
+            and begin practising the ASL alphabet.
+        </p>
+
+        <a
+            href="{{ url_for('live') }}"
+            class="guide-cta-link">
+            Start Live Recognition →
+        </a>
+
+    </section>
+
+</div>
+
+{% endblock %}

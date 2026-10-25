@@ -1,0 +1,1196 @@
+{% extends "base.html" %}
+
+{% block title %}Learn ASL | ASL Studio{% endblock %}
+
+{% block heading %}Learn American Sign Language{% endblock %}
+
+{% block lede %}
+Learn the alphabet, explore each handshape, and practise at your own pace.
+{% endblock %}
+
+{% block actions %}
+<a href="{{ url_for('live') }}" class="btn btn-primary">
+    Start Recognition →
+</a>
+{% endblock %}
+
+{% block content %}
+
+<style>
+/* ========================================
+   LEARN PAGE
+   ======================================== */
+
+.learn-page {
+    max-width: 1500px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+/* Introduction */
+
+.learn-hero {
+    padding: 30px;
+    border-radius: 22px;
+    background: linear-gradient(120deg, #192943, #354f80);
+    color: #ffffff;
+}
+
+.learn-hero h2 {
+    margin: 0 0 12px;
+    color: #ffffff;
+    font-size: clamp(24px, 3vw, 30px);
+}
+
+.learn-hero p {
+    max-width: 650px;
+    margin: 0;
+    color: #e0e8f8;
+    line-height: 1.8;
+    font-size: 14px;
+}
+
+.learn-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.learn-badge {
+    padding: 9px 13px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.10);
+    color: #ffffff;
+    font-size: 12px;
+}
+
+/* Alphabet toolbar */
+
+.learn-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.learn-toolbar h2 {
+    margin: 0 0 6px;
+    color: var(--theme-text, #202536);
+    font-size: 23px;
+}
+
+.learn-toolbar p {
+    margin: 0;
+    color: var(--theme-text-soft, #596478);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.learn-search {
+    width: min(100%, 300px);
+    padding: 13px 15px;
+    border: 1px solid #d8deea;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #202536;
+    font: inherit;
+    outline: none;
+}
+
+.learn-search::placeholder {
+    color: #737b8c;
+    opacity: 1;
+}
+
+.learn-search:focus {
+    border-color: #526fe5;
+    box-shadow: 0 0 0 3px rgba(82, 111, 229, 0.12);
+}
+
+/* Alphabet grid */
+
+.letter-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.letter-card {
+    min-width: 0;
+    padding: 19px 10px;
+    border: 1px solid var(--theme-border, #e2e6ef);
+    border-radius: 17px;
+    background: var(--theme-surface, #ffffff);
+    color: var(--theme-text, #202536);
+    text-align: center;
+    cursor: pointer;
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.letter-card:hover {
+    transform: translateY(-3px);
+    border-color: #8097f4;
+    box-shadow: 0 9px 24px rgba(38, 57, 105, 0.10);
+}
+
+.letter-card:focus-visible {
+    outline: 3px solid #8097f4;
+    outline-offset: 3px;
+}
+
+.letter-symbol {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 13px;
+    border-radius: 16px;
+    background: #202536;
+    color: #ffffff;
+    font-size: 29px;
+    font-weight: 700;
+}
+
+.letter-name {
+    margin-bottom: 6px;
+    color: var(--theme-text, #202536);
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.letter-hint {
+    color: var(--theme-text-soft, #687086);
+    font-size: 12px;
+}
+
+.learn-empty {
+    display: none;
+    padding: 35px 15px;
+    color: var(--theme-text, #202536);
+    text-align: center;
+}
+
+/* Learning note */
+
+.learn-note {
+    padding: 20px 22px;
+    border: 1px solid var(--theme-border, #e0e4ec);
+    border-radius: 15px;
+    background: var(--theme-surface, #ffffff);
+    color: var(--theme-text, #202536);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.learn-note strong {
+    display: block;
+    margin-bottom: 5px;
+}
+
+/* ========================================
+   LETTER DETAIL POPUP
+   ======================================== */
+
+.learn-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(9, 13, 24, 0.76);
+    backdrop-filter: blur(5px);
+}
+
+.learn-modal.open {
+    display: flex;
+}
+
+.learn-modal-card {
+    position: relative;
+    width: min(100%, 650px);
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 30px;
+    border: 1px solid #e5e8ef;
+    border-radius: 22px;
+    background: #ffffff;
+    color: #202536;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.25);
+}
+
+.learn-close {
+    position: absolute;
+    top: 17px;
+    right: 17px;
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 11px;
+    background: #f0f2f7;
+    color: #202536;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.learn-close:hover {
+    background: #e2e7f0;
+}
+
+.detail-letter {
+    display: flex;
+    align-items: center;
+    gap: 19px;
+    padding-right: 35px;
+    margin: 8px 0 25px;
+}
+
+.detail-letter-symbol {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 88px;
+    flex-shrink: 0;
+    border-radius: 21px;
+    background: #202536;
+    color: #ffffff;
+    font-size: 52px;
+    font-weight: 700;
+}
+
+.detail-letter h2 {
+    margin: 0 0 7px;
+    color: #202536;
+    font-size: 25px;
+}
+
+.detail-letter p {
+    margin: 0;
+    color: #606a7c;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+/* Reference image */
+
+.sign-reference {
+    padding: 20px;
+    border: 1px solid #e3e7ef;
+    border-radius: 17px;
+    background: #f7f8fc;
+    text-align: center;
+}
+
+.reference-eyebrow {
+    margin-bottom: 15px;
+    color: #687086;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+}
+
+.letter-reference-image {
+    display: block;
+    width: 100%;
+    max-width: 400px;
+    height: 270px;
+    margin: 0 auto;
+    object-fit: contain;
+    border: 1px solid #e6e9f0;
+    border-radius: 13px;
+    background: #ffffff;
+}
+
+.image-fallback {
+    display: none;
+    width: 100%;
+    max-width: 400px;
+    min-height: 170px;
+    margin: 0 auto;
+    padding: 24px;
+    box-sizing: border-box;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    border: 1px dashed #cbd2df;
+    border-radius: 13px;
+    background: #ffffff;
+}
+
+.fallback-letter {
+    margin-bottom: 10px;
+    color: #202536;
+    font-size: 54px;
+    font-weight: 700;
+}
+
+.image-fallback p {
+    margin: 0;
+    color: #687086;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.reference-description {
+    max-width: 440px;
+    margin: 17px auto 0;
+    color: #505b70;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* J and Z movement guidance */
+
+.movement-tip {
+    display: flex;
+    gap: 13px;
+    align-items: flex-start;
+    margin-top: 18px;
+    padding: 16px;
+    border: 1px solid #dce5ff;
+    border-radius: 13px;
+    background: #edf2ff;
+    text-align: left;
+}
+
+.movement-tip[hidden] {
+    display: none !important;
+}
+
+.movement-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #dbe5ff;
+    color: #3554ba;
+    font-size: 18px;
+}
+
+.movement-tip h3 {
+    margin: 1px 0 5px;
+    color: #263c78;
+    font-size: 14px;
+}
+
+.movement-tip p {
+    margin: 0;
+    color: #34466b;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+/* Practice instructions */
+
+.detail-heading {
+    margin: 27px 0 12px;
+    color: #202536;
+    font-size: 17px;
+}
+
+.detail-instructions {
+    margin: 0;
+    padding-left: 23px;
+    color: #424c60;
+    font-size: 14px;
+    line-height: 1.95;
+}
+
+.detail-instructions li {
+    padding-left: 3px;
+}
+
+/* Navigation buttons */
+
+.detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 27px;
+}
+
+.detail-actions a,
+.detail-actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px 15px;
+    border: 1px solid #d8deea;
+    border-radius: 11px;
+    background: #f5f6fa;
+    color: #202536;
+    text-decoration: none;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.detail-actions button:hover {
+    background: #e8ebf3;
+}
+
+.detail-actions .practice-btn {
+    border-color: #526fe5;
+    background: #526fe5;
+    color: #ffffff;
+}
+
+.detail-actions .practice-btn:hover {
+    background: #405bd0;
+}
+
+/* Keyboard hint */
+
+.keyboard-hint {
+    margin-top: 17px;
+    color: #687086;
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.8;
+}
+
+.keyboard-hint kbd {
+    display: inline-block;
+    min-width: 23px;
+    padding: 3px 7px;
+    margin: 0 2px;
+    border: 1px solid #d8deea;
+    border-radius: 5px;
+    background: #ffffff;
+    color: #344054;
+    font-family: inherit;
+    font-size: 11px;
+    box-shadow: 0 1px 0 #d8deea;
+}
+
+/* ========================================
+   YOUTUBE TUTORIAL
+   ======================================== */
+
+.video-section {
+    padding: 28px;
+    border: 1px solid var(--theme-border, #e0e4ec);
+    border-radius: 20px;
+    background: var(--theme-surface, #ffffff);
+}
+
+.video-label {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 6px 11px;
+    border-radius: 8px;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-size: 11px;
+    font-weight: 750;
+    letter-spacing: 0.5px;
+}
+
+.video-heading h2 {
+    margin: 0 0 10px;
+    color: var(--theme-text, #202536);
+    font-size: 24px;
+}
+
+.video-heading p {
+    max-width: 750px;
+    margin: 0 0 23px;
+    color: var(--theme-text-soft, #596478);
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.video-container {
+    position: relative;
+    width: 100%;
+    max-width: 850px;
+    height: 0;
+    padding-bottom: 56.25%;
+    margin: 0 auto;
+    overflow: hidden;
+    border-radius: 15px;
+    background: #111827;
+}
+
+.video-container iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.video-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 21px;
+}
+
+.youtube-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 19px;
+    border-radius: 11px;
+    background: #526fe5;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 650;
+    transition: background 0.2s ease;
+}
+
+.youtube-button:hover {
+    background: #405bd0;
+}
+
+/* ========================================
+   RESPONSIVE DESIGN
+   ======================================== */
+
+@media (max-width: 1000px) {
+    .letter-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .learn-hero {
+        padding: 23px;
+    }
+
+    .learn-hero h2 {
+        font-size: 24px;
+    }
+
+    .letter-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .letter-card {
+        padding: 14px 5px;
+    }
+
+    .letter-symbol {
+        width: 48px;
+        height: 48px;
+        font-size: 25px;
+    }
+
+    .learn-modal {
+        padding: 10px;
+    }
+
+    .learn-modal-card {
+        padding: 22px 18px;
+        border-radius: 18px;
+        max-height: 94vh;
+    }
+
+    .detail-letter {
+        gap: 13px;
+    }
+
+    .detail-letter-symbol {
+        width: 66px;
+        height: 66px;
+        border-radius: 16px;
+        font-size: 39px;
+    }
+
+    .detail-letter h2 {
+        font-size: 21px;
+    }
+
+    .letter-reference-image {
+        height: 220px;
+    }
+
+    .sign-reference {
+        padding: 14px;
+    }
+
+    .movement-tip {
+        padding: 13px;
+    }
+
+    .detail-actions a,
+    .detail-actions button {
+        padding: 10px 11px;
+        font-size: 12px;
+    }
+
+    .video-section {
+        padding: 19px;
+    }
+
+    .video-heading h2 {
+        font-size: 21px;
+    }
+}
+</style>
+
+<div class="learn-page">
+
+    <!-- Introduction -->
+
+    <section class="learn-hero">
+        <h2>Every sign starts with a single letter.</h2>
+
+        <p>
+            Explore the American Sign Language alphabet, learn how to form
+            each letter, and practise your handshapes using the camera.
+        </p>
+
+        <div class="learn-badges">
+            <span class="learn-badge">26 letters</span>
+            <span class="learn-badge">Visual sign guides</span>
+            <span class="learn-badge">Camera practice</span>
+        </div>
+    </section>
+
+    <!-- Alphabet grid -->
+
+    <section>
+        <div class="learn-toolbar">
+            <div>
+                <h2>Explore the alphabet</h2>
+                <p>Select a letter to see its handshape and practice tips.</p>
+            </div>
+
+            <input
+                type="search"
+                id="letterSearch"
+                class="learn-search"
+                placeholder="Search a letter..."
+                aria-label="Search alphabet letters"
+            >
+        </div>
+
+        <div class="letter-grid" id="letterGrid"></div>
+
+        <div class="learn-empty" id="learnEmpty">
+            No matching letters. Try another letter.
+        </div>
+    </section>
+
+    <!-- Learning note -->
+
+    <div class="learn-note">
+        <strong>A helpful tip</strong>
+        Good lighting and a clear view of your hand make practice easier.
+        Some letters use movement, so take your time with those signs.
+    </div>
+
+    <!-- YouTube tutorial -->
+
+    <section class="video-section">
+
+        <span class="video-label">VIDEO LESSON</span>
+
+        <div class="video-heading">
+            <h2>Learn from a video</h2>
+
+            <p>
+                Watch the alphabet demonstration, pay attention to how each
+                handshape is formed, and practise the letters at your own pace.
+            </p>
+        </div>
+
+        <div class="video-container">
+            <iframe
+                src="https://www.youtube.com/embed/6_gXiBe9y9A"
+                title="Learn the American Sign Language alphabet"
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allowfullscreen>
+            </iframe>
+        </div>
+
+        <div class="video-actions">
+            <a
+                href="https://youtu.be/6_gXiBe9y9A?si=AWwxQLQLBAE2pkoB"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="youtube-button">
+                Watch on YouTube ↗
+            </a>
+        </div>
+
+    </section>
+
+</div>
+
+<!-- Letter details popup -->
+
+<div
+    class="learn-modal"
+    id="letterModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="detailTitle">
+
+    <div class="learn-modal-card">
+
+        <button
+            class="learn-close"
+            id="closeModal"
+            type="button"
+            aria-label="Close letter details">
+            &times;
+        </button>
+
+        <div class="detail-letter">
+
+            <div class="detail-letter-symbol" id="detailSymbol">A</div>
+
+            <div>
+                <h2 id="detailTitle">Letter A</h2>
+                <p id="detailDescription"></p>
+            </div>
+
+        </div>
+
+        <div class="sign-reference">
+
+            <div class="reference-eyebrow" id="referenceTitle">
+                SIGN GUIDE · A
+            </div>
+
+            <img
+                id="letterReferenceImage"
+                class="letter-reference-image"
+                src="{{ url_for('static', filename='images/asl/letters/A.jpg') }}"
+                alt="ASL letter A handshape">
+
+            <div class="image-fallback" id="imageFallback">
+                <div class="fallback-letter" id="fallbackLetter">A</div>
+                <p id="fallbackMessage"></p>
+            </div>
+
+            <p class="reference-description" id="referenceDescription">
+                Study the handshape and practise it at your own pace.
+            </p>
+
+            <div class="movement-tip" id="movementTip" hidden>
+                <div class="movement-icon" aria-hidden="true">↗</div>
+
+                <div>
+                    <h3>Movement tip</h3>
+                    <p id="movementTipText"></p>
+                </div>
+            </div>
+
+        </div>
+
+        <h3 class="detail-heading">How to practise</h3>
+
+        <ol class="detail-instructions" id="detailInstructions"></ol>
+
+        <div class="detail-actions">
+
+            <a
+                href="{{ url_for('live') }}"
+                class="practice-btn"
+                id="practiceLink">
+                Practise this sign →
+            </a>
+
+            <button type="button" id="previousLetter">
+                ← Previous
+            </button>
+
+            <button type="button" id="nextLetter">
+                Next →
+            </button>
+
+        </div>
+
+        <div class="keyboard-hint">
+            Navigate letters with
+            <kbd>←</kbd>
+            <kbd>→</kbd>
+            &nbsp; · &nbsp;
+            Close with <kbd>Esc</kbd>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+
+<script>
+(() => {
+    "use strict";
+
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+    const descriptions = {
+        A: "A closed hand with the thumb alongside the fingers.",
+        B: "An upright hand with the fingers extended together.",
+        C: "A curved hand that resembles the letter C.",
+        D: "The index finger points upward while the other fingers form a rounded shape.",
+        E: "The fingers curl toward the palm, with the thumb positioned across them.",
+        F: "The thumb and index finger touch to form a circle while the other fingers extend.",
+        G: "The index finger and thumb point horizontally.",
+        H: "The index and middle fingers extend horizontally together.",
+        I: "The little finger extends upward while the other fingers are folded.",
+        J: "The little finger follows a J-shaped movement.",
+        K: "The index and middle fingers extend upward, with the thumb positioned between them.",
+        L: "The index finger points upward and the thumb extends sideways.",
+        M: "The thumb rests beneath three folded fingers.",
+        N: "The thumb rests beneath two folded fingers.",
+        O: "The fingers curve around to form an O-shaped hand.",
+        P: "A K-like handshape oriented downward.",
+        Q: "The index finger and thumb point downward.",
+        R: "The index and middle fingers cross.",
+        S: "The fingers fold into a fist with the thumb positioned across the fingers.",
+        T: "The thumb is positioned between the index and middle fingers of a closed hand.",
+        U: "The index and middle fingers extend upward and stay together.",
+        V: "The index and middle fingers extend upward and separate into a V.",
+        W: "The index, middle, and ring fingers extend upward.",
+        X: "The index finger bends into a hook-like shape.",
+        Y: "The thumb and little finger extend while the other fingers fold.",
+        Z: "The index finger traces a Z-shaped movement."
+    };
+
+    const grid = document.getElementById("letterGrid");
+    const search = document.getElementById("letterSearch");
+    const empty = document.getElementById("learnEmpty");
+    const modal = document.getElementById("letterModal");
+
+    const referenceImage =
+        document.getElementById("letterReferenceImage");
+
+    const imageFallback =
+        document.getElementById("imageFallback");
+
+    const fallbackLetter =
+        document.getElementById("fallbackLetter");
+
+    const fallbackMessage =
+        document.getElementById("fallbackMessage");
+
+    const movementTip =
+        document.getElementById("movementTip");
+
+    const movementTipText =
+        document.getElementById("movementTipText");
+
+    const detailSymbol =
+        document.getElementById("detailSymbol");
+
+    const detailTitle =
+        document.getElementById("detailTitle");
+
+    const detailDescription =
+        document.getElementById("detailDescription");
+
+    const referenceTitle =
+        document.getElementById("referenceTitle");
+
+    const referenceDescription =
+        document.getElementById("referenceDescription");
+
+    const detailInstructions =
+        document.getElementById("detailInstructions");
+
+    const practiceLink =
+        document.getElementById("practiceLink");
+
+    let selectedIndex = 0;
+    let lastFocusedElement = null;
+
+    /* ======================================
+       CREATE THE ALPHABET GRID
+       ====================================== */
+
+    function renderGrid(filter = "") {
+        grid.innerHTML = "";
+
+        const query = filter.trim().toUpperCase();
+
+        const filtered = letters.filter(letter =>
+            letter.includes(query)
+        );
+
+        filtered.forEach(letter => {
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.className = "letter-card";
+            button.dataset.letter = letter;
+            button.setAttribute(
+                "aria-label",
+                `Learn the ASL sign for ${letter}`
+            );
+
+            const symbol = document.createElement("div");
+            symbol.className = "letter-symbol";
+            symbol.textContent = letter;
+
+            const name = document.createElement("div");
+            name.className = "letter-name";
+            name.textContent = `Letter ${letter}`;
+
+            const hint = document.createElement("div");
+            hint.className = "letter-hint";
+            hint.textContent = "View sign guide →";
+
+            button.append(symbol, name, hint);
+
+            button.addEventListener("click", () => {
+                lastFocusedElement = button;
+                openLetter(letter);
+            });
+
+            grid.appendChild(button);
+        });
+
+        empty.style.display = filtered.length ? "none" : "block";
+    }
+
+    /* ======================================
+       LOAD A LETTER'S IMAGE
+       ====================================== */
+
+    function showReferenceImage(letter) {
+        const imagePath =
+            `/static/images/asl/letters/${letter}.jpg`;
+
+        imageFallback.style.display = "none";
+        referenceImage.style.display = "block";
+
+        referenceImage.onerror = function () {
+            this.onerror = null;
+            this.removeAttribute("src");
+            this.style.display = "none";
+
+            fallbackLetter.textContent = letter;
+
+            fallbackMessage.textContent =
+                `The ${letter} reference image has not been added yet.`;
+
+            imageFallback.style.display = "flex";
+        };
+
+        referenceImage.onload = function () {
+            imageFallback.style.display = "none";
+            referenceImage.style.display = "block";
+        };
+
+        referenceImage.src = imagePath;
+
+        referenceImage.alt =
+            `American Sign Language letter ${letter} handshape`;
+    }
+
+    /* ======================================
+       OPEN A LETTER
+       ====================================== */
+
+    function openLetter(letter) {
+        selectedIndex = letters.indexOf(letter);
+
+        if (selectedIndex < 0) {
+            return;
+        }
+
+        detailSymbol.textContent = letter;
+        detailTitle.textContent = `Letter ${letter}`;
+        detailDescription.textContent = descriptions[letter];
+
+        referenceTitle.textContent = `SIGN GUIDE · ${letter}`;
+
+        showReferenceImage(letter);
+
+        const isMovementLetter =
+            letter === "J" || letter === "Z";
+
+        movementTip.hidden = !isMovementLetter;
+
+        if (letter === "J") {
+            movementTipText.textContent =
+                "Move your little finger through a J-shaped path. Follow the dashed arrow in the illustration, and keep your hand in view as you move.";
+
+        } else if (letter === "Z") {
+            movementTipText.textContent =
+                "Extend your index finger and trace a Z in the air: across, diagonally back, then across again. Keep your hand in view throughout.";
+        }
+
+        referenceDescription.textContent =
+            isMovementLetter
+                ? "Look closely at the direction of the movement in the illustration."
+                : `Study the handshape for ${letter}, then try forming it yourself.`;
+
+        let instructions;
+
+        if (letter === "J") {
+            instructions = [
+                "Start with your little finger extended.",
+                "Move your little finger along a J-shaped path.",
+                "Follow the direction shown by the dashed arrow.",
+                "Keep your hand clearly visible as you move."
+            ];
+
+        } else if (letter === "Z") {
+            instructions = [
+                "Extend your index finger.",
+                "Trace the three strokes of a Z in the air.",
+                "Make the movement clearly and at a comfortable pace.",
+                "Keep your hand within view throughout the sign."
+            ];
+
+        } else {
+            instructions = [
+                "Position your hand comfortably in front of you.",
+                `Form the handshape shown for letter ${letter}.`,
+                "Keep your fingers and thumb clearly visible.",
+                "Hold the handshape briefly while you practise.",
+                "Use Live Recognition to check the predicted letter."
+            ];
+        }
+
+        detailInstructions.innerHTML = "";
+
+        instructions.forEach(instruction => {
+            const item = document.createElement("li");
+            item.textContent = instruction;
+            detailInstructions.appendChild(item);
+        });
+
+        practiceLink.href =
+            `/live?target=${encodeURIComponent(letter)}`;
+
+        modal.classList.add("open");
+
+        /*
+         * Focus the close button for accessibility.
+         * Arrow-key navigation is handled independently below.
+         */
+        document.getElementById("closeModal").focus();
+    }
+
+    /* ======================================
+       CLOSE THE POPUP
+       ====================================== */
+
+    function closeModal() {
+        modal.classList.remove("open");
+
+        if (
+            lastFocusedElement &&
+            document.contains(lastFocusedElement)
+        ) {
+            lastFocusedElement.focus();
+        }
+    }
+
+    document.getElementById("closeModal")
+        .addEventListener("click", closeModal);
+
+    modal.addEventListener("click", event => {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+
+    /* ======================================
+       PREVIOUS AND NEXT BUTTONS
+       ====================================== */
+
+    document.getElementById("previousLetter")
+        .addEventListener("click", () => {
+            const previousIndex =
+                (selectedIndex - 1 + letters.length) % letters.length;
+
+            openLetter(letters[previousIndex]);
+        });
+
+    document.getElementById("nextLetter")
+        .addEventListener("click", () => {
+            const nextIndex =
+                (selectedIndex + 1) % letters.length;
+
+            openLetter(letters[nextIndex]);
+        });
+
+    /* ======================================
+       KEYBOARD NAVIGATION
+       ====================================== */
+
+    /*
+     * This is the only keyboard navigation handler in this file.
+     *
+     * Capture phase makes the handler work even when focus is on
+     * the close, Previous, or Next buttons inside the popup.
+     */
+    window.addEventListener("keydown", event => {
+        if (!modal.classList.contains("open")) {
+            return;
+        }
+
+        if (event.key === "ArrowRight") {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const nextIndex =
+                (selectedIndex + 1) % letters.length;
+
+            openLetter(letters[nextIndex]);
+        } else if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            event.stopPropagation();
+
+            const previousIndex =
+                (selectedIndex - 1 + letters.length) % letters.length;
+
+            openLetter(letters[previousIndex]);
+        } else if (event.key === "Escape") {
+            event.preventDefault();
+            event.stopPropagation();
+
+            closeModal();
+        }
+    }, true);
+
+    /* ======================================
+       SEARCH
+       ====================================== */
+
+    search.addEventListener("input", () => {
+        renderGrid(search.value);
+    });
+
+    /* INITIALISE THE PAGE */
+
+    renderGrid();
+
+})();
+</script>
+
+{% endblock %}
