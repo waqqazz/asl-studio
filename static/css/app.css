@@ -548,3 +548,40 @@ input[type="number"], input[type="text"], select {
     -webkit-text-fill-color: #cbd5e1 !important;
     opacity: 1 !important;
 }
+
+
+/* =========================================================
+   HOW TO USE PAGE — DARK MODE CONTRAST FIX
+   Fixes FAQ and final CTA text that was being forced to dark
+   colours on dark surfaces by earlier high-specificity rules.
+   Light mode is unchanged.
+   ========================================================= */
+html[data-theme="dark"] .app-shell .main .content .guide-page .troubleshoot-list,
+html[data-theme="dark"] .app-shell .main .content .guide-page .troubleshoot-item,
+html[data-theme="dark"] .app-shell .main .content .guide-page .guide-cta {
+    color: #edf2fb !important;
+    opacity: 1 !important;
+}
+
+html[data-theme="dark"] .app-shell .main .content .guide-page .troubleshoot-item h3,
+html[data-theme="dark"] .app-shell .main .content .guide-page .troubleshoot-item h4,
+html[data-theme="dark"] .app-shell .main .content .guide-page .troubleshoot-item strong,
+html[data-theme="dark"] .app-shell .main .content .guide-page .guide-cta h2,
+html[data-theme="dark"] .app-shell .main .content .guide-page .guide-cta h3 {
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+html[data-theme="dark"] .app-shell .main .content .guide-page .troubleshoot-item p,
+html[data-theme="dark"] .app-shell .main .content .guide-page .troubleshoot-item li,
+html[data-theme="dark"] .app-shell .main .content .guide-page .troubleshoot-item span,
+html[data-theme="dark"] .app-shell .main .content .guide-page .guide-cta p,
+html[data-theme="dark"] .app-shell .main .content .guide-page .guide-cta li,
+html[data-theme="dark"] .app-shell .main .content .guide-page .guide-cta span {
+    color: #c2ccdc !important;
+    -webkit-text-fill-color: #c2ccdc !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}

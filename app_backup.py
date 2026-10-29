@@ -189,20 +189,30 @@ state_lock = threading.Lock()
 
 
 # ==================================================
-# WEBCAM
+# WEBCAM LIFECYCLE
 # ==================================================
 
 camera = None
 camera_lock = threading.Lock()
+camera_enabled = False
+camera_generation = 0
 
 
-def read_camera_frame():
-    """Read a frame while protecting the shared camera from settings changes."""
+def camera_stream_is_current(generation):
+    """Return whether a stream still owns the active camera session."""
+    with camera_lock:
+        return camera_enabled and generation == camera_generation
+
+
+def read_camera_frame(generation):
+    """Read a frame only for the currently enabled camera session."""
     global camera
-
     camera_settings = get_settings_snapshot()
 
     with camera_lock:
+        if not camera_enabled or generation != camera_generation:
+            return False, None
+
         if camera is None or not camera.isOpened():
             if camera is not None:
                 try:
@@ -221,7 +231,7 @@ def read_camera_frame():
 
 
 def reset_camera_device():
-    """Release the active device so the next frame uses the selected camera."""
+    """Release the device; an enabled stream may reopen the selected camera."""
     global camera
 
     with camera_lock:
@@ -233,87 +243,173 @@ def reset_camera_device():
             camera = None
 
 
+def stop_camera_device(expected_generation=None):
+    """Disable streaming and release OpenCV's camera handle immediately.
+
+    expected_generation prevents an old, disconnected stream from stopping
+    a newer camera session that has already been started.
+    """
+    global camera, camera_enabled, camera_generation
+
+    with camera_lock:
+        if (
+            expected_generation is not None
+            and expected_generation != camera_generation
+        ):
+            return False
+
+        camera_enabled = False
+        camera_generation += 1
+        old_camera = camera
+        camera = None
+
+        if old_camera is not None:
+            try:
+                old_camera.release()
+            except Exception:
+                pass
+
+    return True
+
+
+def start_camera_device():
+    """Enable a new camera session and verify that a frame can be read."""
+    global camera, camera_enabled, camera_generation
+
+    with camera_lock:
+        if camera_enabled and camera is not None and camera.isOpened():
+            generation = camera_generation
+        else:
+            if camera is not None:
+                try:
+                    camera.release()
+                except Exception:
+                    pass
+            camera = None
+            camera_generation += 1
+            camera_enabled = True
+            generation = camera_generation
+
+    # Camera backends may need a brief moment after opening before a frame arrives.
+    for _ in range(5):
+        success, frame = read_camera_frame(generation)
+        if success and frame is not None:
+            return generation
+        if not camera_stream_is_current(generation):
+            break
+        time.sleep(0.10)
+
+    stop_camera_device(expected_generation=generation)
+    return None
+
+
+@app.before_request
+def release_camera_when_leaving_live_page():
+    """Release the webcam when navigating to any non-live page.
+
+    This server-side safety net complements the Live page's pagehide handler,
+    so navigation still stops the camera if the browser unload beacon is missed.
+    """
+    non_live_page_endpoints = {
+        "dashboard", "learn", "history", "how_to_use", "about", "settings"
+    }
+    if request.endpoint in non_live_page_endpoints:
+        stop_camera_device()
+
+
 # ==================================================
 # PROCESS WEBCAM FRAMES
 # ==================================================
 
 
-def generate_frames():
-    while True:
-        success, frame = read_camera_frame()
+def generate_frames(generation):
+    """Stream frames only while the owning camera session remains enabled."""
+    try:
+        while camera_stream_is_current(generation):
+            success, frame = read_camera_frame(generation)
 
-        if not success or frame is None:
-            time.sleep(0.25)
-            continue
+            if not success or frame is None:
+                if not camera_stream_is_current(generation):
+                    break
+                time.sleep(0.15)
+                continue
 
-        current_settings = get_settings_snapshot()
+            current_settings = get_settings_snapshot()
 
-        # Existing MediaPipe + TensorFlow inference pipeline.
-        processed_frame, result = inference.process_frame(
-            frame,
-            confidence_threshold=current_settings["confidence_threshold"],
-        )
+            # Existing MediaPipe + TensorFlow inference pipeline.
+            processed_frame, result = inference.process_frame(
+                frame,
+                confidence_threshold=current_settings["confidence_threshold"],
+            )
 
-        label = result["label"]
-        confidence = result["confidence"]
-        detected = result["detected"]
+            label = result["label"]
+            confidence = result["confidence"]
+            detected = result["detected"]
 
-        # Apply the user's current stabilisation setting.
-        stabilizer.required_frames = current_settings["required_frames"]
-        accepted_letter = stabilizer.update(label, confidence)
+            # Apply the user's current stabilisation setting.
+            stabilizer.required_frames = current_settings["required_frames"]
+            accepted_letter = stabilizer.update(label, confidence)
 
-        if accepted_letter:
+            if accepted_letter:
+                with state_lock:
+                    if not recognition_state["sentence"]:
+                        recognition_state["session_started_at"] = time.time()
+                    recognition_state["sentence"] += accepted_letter
+
             with state_lock:
-                if not recognition_state["sentence"]:
-                    recognition_state["session_started_at"] = time.time()
-                recognition_state["sentence"] += accepted_letter
+                recognition_state["label"] = label
+                recognition_state["confidence"] = confidence
+                recognition_state["detected"] = detected
+                current_sentence = recognition_state["sentence"]
 
-        with state_lock:
-            recognition_state["label"] = label
-            recognition_state["confidence"] = confidence
-            recognition_state["detected"] = detected
-            current_sentence = recognition_state["sentence"]
+            cv2.putText(
+                processed_frame,
+                f"Prediction: {label}",
+                (20, 40),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                1.0,
+                (0, 255, 0),
+                2,
+            )
 
-        cv2.putText(
-            processed_frame,
-            f"Prediction: {label}",
-            (20, 40),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            1.0,
-            (0, 255, 0),
-            2,
-        )
+            cv2.putText(
+                processed_frame,
+                f"Confidence: {confidence * 100:.1f}%",
+                (20, 75),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.7,
+                (255, 255, 255),
+                2,
+            )
 
-        cv2.putText(
-            processed_frame,
-            f"Confidence: {confidence * 100:.1f}%",
-            (20, 75),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.7,
-            (255, 255, 255),
-            2,
-        )
+            cv2.putText(
+                processed_frame,
+                f"Text: {current_sentence}",
+                (20, 110),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                0.7,
+                (255, 255, 0),
+                2,
+            )
 
-        cv2.putText(
-            processed_frame,
-            f"Text: {current_sentence}",
-            (20, 110),
-            cv2.FONT_HERSHEY_SIMPLEX,
-            0.7,
-            (255, 255, 0),
-            2,
-        )
+            encoded, buffer = cv2.imencode(".jpg", processed_frame)
+            if not encoded:
+                continue
 
-        encoded, buffer = cv2.imencode(".jpg", processed_frame)
-        if not encoded:
-            continue
+            # Don't deliver another frame after the camera has been stopped.
+            if not camera_stream_is_current(generation):
+                break
 
-        yield (
-            b"--frame\r\n"
-            b"Content-Type: image/jpeg\r\n\r\n"
-            + buffer.tobytes()
-            + b"\r\n"
-        )
+            yield (
+                b"--frame\r\n"
+                b"Content-Type: image/jpeg\r\n\r\n"
+                + buffer.tobytes()
+                + b"\r\n"
+            )
+    finally:
+        # If a browser drops the stream without calling the stop API, release
+        # the camera. Generation check avoids stopping a newer session.
+        stop_camera_device(expected_generation=generation)
 
 
 # ==================================================
@@ -336,10 +432,60 @@ def live():
 
 @app.route("/video_feed")
 def video_feed():
+    with camera_lock:
+        if not camera_enabled:
+            return jsonify({"success": False, "error": "Camera is off."}), 409
+        generation = camera_generation
+
     return Response(
-        generate_frames(),
+        generate_frames(generation),
         mimetype="multipart/x-mixed-replace; boundary=frame",
+        headers={"Cache-Control": "no-store, no-cache, must-revalidate, max-age=0"},
     )
+
+
+@app.route("/api/camera/start", methods=["POST"])
+def api_camera_start():
+    generation = start_camera_device()
+
+    if generation is None:
+        with state_lock:
+            recognition_state["label"] = "Camera unavailable"
+            recognition_state["confidence"] = 0.0
+            recognition_state["detected"] = False
+        return jsonify({
+            "success": False,
+            "error": "Could not open the selected camera. Check camera permissions and make sure another application is not using it.",
+        }), 503
+
+    with state_lock:
+        recognition_state["label"] = "No hand"
+        recognition_state["confidence"] = 0.0
+        recognition_state["detected"] = False
+
+    return jsonify({"success": True, "enabled": True})
+
+
+@app.route("/api/camera/stop", methods=["POST"])
+def api_camera_stop():
+    stop_camera_device()
+    stabilizer.reset()
+
+    with state_lock:
+        recognition_state["label"] = "Camera off"
+        recognition_state["confidence"] = 0.0
+        recognition_state["detected"] = False
+
+    return jsonify({"success": True, "enabled": False})
+
+
+@app.route("/api/camera/status", methods=["GET"])
+def api_camera_status():
+    with camera_lock:
+        enabled = camera_enabled
+        opened = camera is not None and camera.isOpened()
+
+    return jsonify({"enabled": enabled, "camera_open": opened})
 
 
 # ==================================================
